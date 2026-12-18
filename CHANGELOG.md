@@ -7,7 +7,29 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
-## [1.1.0] - 2026-11-20
+## [1.2.0] - 2026-12-18
+
+### Added
+
+- **Señal estilométrica en español (`es-stylometry`)**: 125 rasgos de estilo
+  (palabras funcionales, puntuación, tokens numéricos, léxico típico de LLM,
+  conectores al inicio de oración y MATTR-50) combinados con regresión
+  logística y apilados en el perfil español. Solo mide en español; en otros
+  idiomas devuelve «sin datos» con peso 0, así que el inglés no cambia.
+
+### Changed
+
+- **Perfil en español recalibrado**: medido fuera del corpus, el perfil de la
+  1.1.0 marcaba como IA el 36,4 % de la prosa humana moderna (artículos
+  académicos peruanos, tesis de pregrado, noticias) y detectaba el 61,6 % de
+  la IA de generadores no vistos. Con la señal nueva y un entrenamiento con
+  más registros humanos y más generadores, en held-out no usados para ajustar:
+  falsos positivos 2,3 %, detección 92,8 %, AUROC 0,99; ante un generador
+  fuera del entrenamiento, detección 80–93 % con falsos positivos 1,5–2,3 %.
+  El aviso de fiabilidad en español declara estas cifras y los límites:
+  con ~100 palabras el 15 % de los textos académicos humanos salen como IA, y
+  el texto de IA reescrito a propósito para parecer humano puede no detectarse
+  (0/5 en una sonda pequeña). Detalle en `docs/SPANISH.md`.
 
 ### Changed
 
@@ -149,6 +171,7 @@ integridad verificable de los modelos descargados.
 - Data goes to stdout and notes to stderr, so piping to `jq` always yields
   parseable output.
 
-[Unreleased]: https://github.com/JOSETRA44/iadetector-mcp/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/JOSETRA44/iadetector-mcp/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/JOSETRA44/iadetector-mcp/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/JOSETRA44/iadetector-mcp/compare/v1.0.1...v1.1.0
 [0.1.0-beta]: https://github.com/JOSETRA44/iadetector-mcp/releases/tag/v0.1.0-beta

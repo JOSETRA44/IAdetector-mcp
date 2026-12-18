@@ -160,9 +160,11 @@ la Fase 2.1 (0,90, tres generadores, 17/18 ante generador no visto).
 **Deuda que queda**: (2) corpus de 400+ palabras para calibrar TTR/entropía en
 español; (3) evaluar un clasificador multilingüe como señal.
 
-## Experimento 2026-12-18: señal estilométrica (rama, pendiente de decisión)
+## v1.2.0 (2026-12-18): señal estilométrica adoptada
 
-**Estado:** en la rama `mejora/espanol-analisis-2026-12-18`, sin fusionar. Rosy decide tras el informe (regla «informe primero, pesos después»).
+**Estado:** adoptado como v1.2.0 tras el informe de medición (regla «informe
+primero, pesos después»: primero se midió fuera del corpus, después se
+decidió).
 
 **Lo que destapó la medición fuera del corpus.** El perfil 2.1 (v1.1.0) se midió con held-out nuevos de prosa humana moderna, no clásica, y con generadores no vistos:
 - **Falsos positivos:** 42/70 artículos académicos peruanos (SciELO, 2012–2021), 12/29 introducciones de tesis de pregrado (UCSM, Arequipa, 2016–2021) y 87/273 noticias (FakeDeS, 2020–21).
