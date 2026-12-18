@@ -1,5 +1,5 @@
 {
-  "source": "Corpus propio en español (Wikipedia ≤2021 y Gutenberg), respuestas humanas con datos por señal (features_train_21.csv, Fase 2.1)",
+  "source": "Corpus propio en español (Wikipedia ≤2021 y Gutenberg), respuestas humanas con datos por señal (features_train_21.csv, Fase 2.1); es-stylometry: predicción fuera de fold sobre los humanos del entrenamiento del experimento 2026-12-18 (corpus 2.1 + noticias FakeDeS A, con copias recortadas)",
   "ranges": {
     "burstiness": {
       "p10": 0.091331,
@@ -24,6 +24,12 @@
       "median": 0.0,
       "p90": 0.0,
       "samples": 336
+    },
+    "es-stylometry": {
+      "p10": 0.000567,
+      "median": 0.04609,
+      "p90": 0.514371,
+      "samples": 995
     }
   }
 }

@@ -9,6 +9,7 @@
     <EmbeddedResource Include="Ensemble\EnsembleWeightsEs.json" />
     <EmbeddedResource Include="Ensemble\HumanReferenceRanges.json" />
     <EmbeddedResource Include="Ensemble\HumanReferenceRangesEs.json" />
+    <EmbeddedResource Include="Signals\SpanishStylometry.json" />
   </ItemGroup>
 
   <ItemGroup>

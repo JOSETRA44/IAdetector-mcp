@@ -12,4 +12,6 @@ internal static class FixturePaths
     public static string Human(string fileName) => Path.Combine(Root, "human", fileName);
 
     public static string Ai(string fileName) => Path.Combine(Root, "ai", fileName);
+
+    public static string File(string fileName) => Path.Combine(Root, fileName);
 }

@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using IAdetector.Core.Domain;
 using IAdetector.Core.UseCases;
 using IAdetector.Infrastructure.Ensemble;
+using IAdetector.Infrastructure.Signals;
 using HumanReferenceRangesFile = IAdetector.Infrastructure.Ensemble.HumanReferenceRangesFile;
 
 namespace IAdetector.Infrastructure.Serialization;
@@ -37,4 +38,5 @@ public sealed record CachedDetectionEntry(string Version, DateTimeOffset Fetched
 [JsonSerializable(typeof(Dictionary<string, int>))]
 [JsonSerializable(typeof(Dictionary<string, double>))]
 [JsonSerializable(typeof(EnsembleWeightsData))]
+[JsonSerializable(typeof(SpanishStylometryModel))]
 public partial class IAdetectorJsonContext : JsonSerializerContext;
