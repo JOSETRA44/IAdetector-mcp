@@ -17,12 +17,18 @@ SIGNALS = ["burstiness", "type-token-ratio", "lexical-entropy", "compression-rat
 
 def probs(path, W, B):
     rows = list(csv.DictReader(open(path)))
+    # Señales del perfil presentes en el CSV (los CSV anteriores a 2026-12-18 no traen
+    # es-stylometry; los perfiles anteriores no tienen coeficiente para ella).
+    signals = [s for s in SIGNALS + ["es-stylometry"] if s in W and rows and s in rows[0]]
+    missing = [s for s in W if s not in signals]
+    if missing:
+        raise SystemExit(f"El CSV no trae señales que el perfil usa: {missing}")
     out = []
     for r in rows:
-        if not any(r[f"{s}_hasdata"] == "1" for s in SIGNALS):
+        if not any(r[f"{s}_hasdata"] == "1" for s in signals):
             p = 0.5
         else:
-            logit = B + sum(W[s] * float(r[s]) for s in SIGNALS)
+            logit = B + sum(W[s] * float(r[s]) for s in signals)
             p = 1 / (1 + math.exp(-logit))
         out.append((int(r["label"]), p, r))
     return out
