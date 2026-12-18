@@ -39,6 +39,8 @@ string[] signalNames =
     "ngram-repetition",
     "onnx-classifier",
     "perplexity",
+    // Experimento 2026-12-18 (rama mejora/espanol-analisis-2026-12-18): solo mide en español.
+    "es-stylometry",
 ];
 
 await using var writer = new StreamWriter(outputPath);

@@ -160,6 +160,41 @@ la Fase 2.1 (0,90, tres generadores, 17/18 ante generador no visto).
 **Deuda que queda**: (2) corpus de 400+ palabras para calibrar TTR/entropía en
 español; (3) evaluar un clasificador multilingüe como señal.
 
+## v1.2.0 (2026-12-18): señal estilométrica adoptada
+
+**Estado:** adoptado como v1.2.0 tras el informe de medición (regla «informe
+primero, pesos después»: primero se midió fuera del corpus, después se
+decidió).
+
+**Lo que destapó la medición fuera del corpus.** El perfil 2.1 (v1.1.0) se midió con held-out nuevos de prosa humana moderna, no clásica, y con generadores no vistos:
+- **Falsos positivos:** 42/70 artículos académicos peruanos (SciELO, 2012–2021), 12/29 introducciones de tesis de pregrado (UCSM, Arequipa, 2016–2021) y 87/273 noticias (FakeDeS, 2020–21).
+- **Detección de generadores no vistos** (corpus ALIA): 10/30 kimi-k2.6, 15/30 Qwen3.6, 16/30 gemma-4.
+- **En total:** falsos positivos 36,4 %, detección 61,6 %, AUROC 0,65.
+- **Causa:** la burstiness, casi la única señal activa en español, separa «Wikipedia/clásicos frente a ensayo IA», pero no la prosa moderna. Más datos sin señales nuevas *empeoran* los falsos positivos al 56 %.
+
+**El experimento.** Se añadió `es-stylometry` (`SpanishStylometryAnalyzer` + `SpanishStylometry.json`): 125 rasgos de estilo (110 palabras funcionales, puntuación, tokens numéricos, léxico típico de LLM fijado a priori, conectores al inicio de oración y MATTR-50), combinados con una regresión logística y apilados en el perfil español. Solo mide en español; en otros idiomas devuelve «sin datos» con peso 0, así que el inglés no cambia. El entrenamiento añade al corpus 2.1:
+- noticias FakeDeS de la mitad de los medios (CC BY 4.0);
+- respuestas de phi-4, Qwen3.6, kimi-k2.6 y gemma-4 del corpus ALIA de SINAI (CC BY-SA 4.0);
+- copias recortadas a 60–150 palabras;
+- clases balanceadas.
+
+**Resultados en held-out no usados para ajustar** (umbral 0,5):
+
+| | Perfil 2.1 | Candidato |
+|---|---|---|
+| Falsos positivos (393 humanos: académico, tesis, noticias, clásicos) | 36,4 % | **2,3 %** |
+| Detección (138 textos de IA) | 61,6 % | **92,8 %** |
+| Generador fuera del entrenamiento (LOGO, 4 generadores) | — | **80–93 %**, FP 1,5–2,3 % |
+| Muse Spark (Fase 3, nunca visto) | 17/18 | 18/18 |
+
+**Límites declarados:**
+- Con ~100 palabras, el 15 % de los textos académicos humanos salen como IA.
+- El texto de IA reescrito a propósito para parecer humano no se detecta (0/5 en una sonda pequeña).
+- La IA no vista procede de un solo dominio (patrimonio cultural).
+- Las tesis son n=29.
+
+El informe completo, con diseño, sesgos y comandos, vive fuera del repo (`~/workspace/iadetector-espanol-2026-12-18/INFORME.md`). Los held-out de terceros no se commitean: los reconstruyen los scripts de `scripts/calibration/heldout/`, y las herramientas de evaluación están en `scripts/calibration/es_*.py`.
+
 ## La decisión que quedó (resuelta en la 3.2)
 
 Calibrar un **perfil en español** (`EnsembleWeightsEs.json` + enrutado por idioma en

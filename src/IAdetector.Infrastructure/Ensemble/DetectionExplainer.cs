@@ -41,6 +41,11 @@ public sealed class DetectionExplainer : IDetectionExplainer
             + "formulaciones concretas y con voz propia.",
         ["perplexity"] = "El texto es muy predecible palabra a palabra: usa giros y combinaciones menos "
             + "habituales, sin introducir errores ni rarezas a propósito.",
+        ["es-stylometry"] = "El estilo se parece al de un LLM en español: conectores de manual al inicio de "
+            + "las oraciones («Además», «Asimismo», «En conclusión»), fórmulas como «es fundamental» o "
+            + "«no solo… sino también» y adjetivos evaluativos genéricos. La señal combina muchas "
+            + "frecuencias a la vez (palabras funcionales, puntuación, conectores), no una lista de "
+            + "palabras prohibidas: ayuda escribir con voz propia y datos concretos del tema.",
     };
 
     private const string NoDataRecommendation =
@@ -102,23 +107,24 @@ public sealed class DetectionExplainer : IDetectionExplainer
     }
 
     /// <summary>
-    /// Avisos de fiabilidad por idioma. Desde la Fase 3.2 el español tiene su propio
-    /// perfil calibrado (docs/SPANISH.md), recalibrado en la Fase 2.1 con tres
-    /// generadores de IA: el aviso ya no es «no es fiable», sino el nivel real
-    /// alcanzado — accuracy agrupada 0,90 en su corpus, frente a 0,97 en inglés.
+    /// Avisos de fiabilidad por idioma. El español tiene su propio perfil calibrado
+    /// (docs/SPANISH.md); el aviso declara el nivel medido fuera del corpus en el
+    /// experimento del 2026-12-18 (señal estilométrica) y sus límites conocidos:
+    /// textos cortos y reescritura deliberada.
     /// </summary>
     private static IReadOnlyList<string> BuildWarnings(TextLanguage language) => language switch
     {
         TextLanguage.Spanish =>
         [
-            "Texto en español: se aplicó el perfil calibrado en español (Fase 2.1, "
-            + "docs/SPANISH.md), con accuracy agrupada de 0,90 en su corpus de calibración "
-            + "frente a 0,97 del inglés. Los modelos ONNX son de inglés y en este perfil "
-            + "pesan ≈0: la decisión recae sobre todo en burstiness y las demás señales "
-            + "estadísticas. El corpus de IA reúne tres generadores (Gemini, ChatGPT y "
-            + "Claude) y ante un generador no visto el perfil detectó 17 de 18 textos en "
-            + "la medición de la Fase 2.1; aun así, trata el resultado con más cautela "
-            + "que uno en inglés.",
+            "Texto en español: se aplicó el perfil calibrado en español con señal estilométrica "
+            + "(experimento del 2026-12-18, docs/SPANISH.md). En held-out de prosa humana moderna "
+            + "(artículos académicos peruanos, tesis de pregrado, noticias) marcó como IA el 2,3 % "
+            + "de los textos humanos y detectó el 92,8 % de los textos de IA; ante un generador "
+            + "no visto en el entrenamiento, entre el 80 % y el 93 %. Los modelos ONNX son de "
+            + "inglés y aquí pesan 0. Con menos de ~150 palabras el resultado es menos fiable "
+            + "(más falsos positivos en prosa académica corta), y un texto de IA reescrito a "
+            + "propósito para parecer humano puede no detectarse: trata el resultado como una "
+            + "medida de este detector, no como una prueba.",
         ],
         TextLanguage.Unknown =>
         [

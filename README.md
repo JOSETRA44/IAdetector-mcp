@@ -95,7 +95,7 @@ Configurar el host MCP (ej. `.vscode/mcp.json`) y `dnx` descarga y ejecuta el se
     "IAdetector": {
       "type": "stdio",
       "command": "dnx",
-      "args": ["IAdetector.Mcp", "--version", "1.1.0", "--yes"]
+      "args": ["IAdetector.Mcp", "--version", "1.2.0", "--yes"]
     }
   }
 }
@@ -194,7 +194,13 @@ python scripts/calibration/fit_logistic_regression.py scripts/calibration/data/f
 - Los umbrales de las señales estadísticas puras (Fase 1) son heurísticos iniciales; solo el ensemble completo está formalmente calibrado.
 - El clasificador RoBERTa fue entrenado para detectar salidas de GPT-2 (2019); generaliza de forma imperfecta a estilos de LLMs más recientes — de ahí el ensemble con señales complementarias.
 - La señal de perplexity es una versión simplificada (un solo modelo) de la idea de Fast-DetectGPT/Binoculars, no la razón completa entre dos modelos.
-- Calibrado sobre un subconjunto de HC3 (inglés); no validado específicamente en español u otros idiomas.
+- El perfil de inglés está calibrado sobre un subconjunto de HC3. El español
+  tiene perfil propio con señal estilométrica (v1.2.0): en held-out de prosa
+  humana moderna y generadores no usados para ajustar, falsos positivos
+  2,3 % y detección 92,8 %. Límites: con ~100 palabras el 15 % de los textos
+  académicos humanos salen como IA, y el texto de IA reescrito a propósito
+  para parecer humano puede no detectarse. Otros idiomas: sin validar.
+  Detalle en `docs/SPANISH.md`.
 
 ## CLI for agents
 

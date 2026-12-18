@@ -23,6 +23,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ISignalAnalyzer, EntropyAnalyzer>();
         services.AddSingleton<ISignalAnalyzer, CompressionRatioAnalyzer>();
         services.AddSingleton<ISignalAnalyzer, NGramRepetitionAnalyzer>();
+        services.AddSingleton<ISignalAnalyzer, SpanishStylometryAnalyzer>();
 
         services.AddSingleton<IEnsembleScorer, CalibratedEnsembleScorer>();
 

@@ -18,7 +18,10 @@ public static class EnsembleWeightsResource
 
     private static readonly Lazy<string> LazyVersion = new(ComputeVersion, isThreadSafe: true);
 
-    /// <summary>Primeros 16 hex del SHA-256 combinado de ambos perfiles: identifica la calibración vigente.</summary>
+    /// <summary>
+    /// Primeros 16 hex del SHA-256 combinado de ambos perfiles y del modelo estilométrico en
+    /// español (señal es-stylometry): identifica la calibración vigente.
+    /// </summary>
     public static string Version => LazyVersion.Value;
 
     /// <summary>Perfil calibrado sobre HC3 (inglés).</summary>
@@ -42,9 +45,11 @@ public static class EnsembleWeightsResource
     {
         using var english = OpenStream(EnglishResourceName);
         using var spanish = OpenStream(SpanishResourceName);
+        using var stylometry = Signals.SpanishStylometryAnalyzer.OpenResource();
         using var combined = new MemoryStream();
         english.CopyTo(combined);
         spanish.CopyTo(combined);
+        stylometry.CopyTo(combined);
         return Convert.ToHexString(SHA256.HashData(combined.ToArray()))[..16].ToLowerInvariant();
     }
 }
