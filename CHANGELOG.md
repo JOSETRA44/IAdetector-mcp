@@ -7,6 +7,16 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-19
+
+### Added
+
+- **Señal estilométrica en español (`es-stylometry`)**: 125 rasgos de estilo
+  (palabras funcionales, puntuación, tokens numéricos, léxico típico de LLM,
+  conectores al inicio de oración y MATTR-50) combinados con regresión
+  logística y apilados en el perfil español. Solo mide en español; en otros
+  idiomas devuelve «sin datos» con peso 0, así que el inglés no cambia.
+
 ### Changed
 
 - **Perfil en español reentrenado contra el FP de resúmenes** (fase
@@ -20,18 +30,6 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   fiabilidad en español declaran las cifras nuevas. Detalle en
   `docs/SPANISH.md`.
 
-## [1.2.0] - 2026-12-18
-
-### Added
-
-- **Señal estilométrica en español (`es-stylometry`)**: 125 rasgos de estilo
-  (palabras funcionales, puntuación, tokens numéricos, léxico típico de LLM,
-  conectores al inicio de oración y MATTR-50) combinados con regresión
-  logística y apilados en el perfil español. Solo mide en español; en otros
-  idiomas devuelve «sin datos» con peso 0, así que el inglés no cambia.
-
-### Changed
-
 - **Perfil en español recalibrado**: medido fuera del corpus, el perfil de la
   1.1.0 marcaba como IA el 36,4 % de la prosa humana moderna (artículos
   académicos peruanos, tesis de pregrado, noticias) y detectaba el 61,6 % de
@@ -43,8 +41,6 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   con ~100 palabras el 15 % de los textos académicos humanos salen como IA, y
   el texto de IA reescrito a propósito para parecer humano puede no detectarse
   (0/5 en una sonda pequeña). Detalle en `docs/SPANISH.md`.
-
-### Changed
 
 - **Perfil en español recalibrado (Fase 2.1, segunda temporada)**: el ensemble en
   español se reentrenó con un corpus multigenerador de 1 032 textos (336 humanos
