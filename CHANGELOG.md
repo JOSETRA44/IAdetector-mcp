@@ -7,6 +7,19 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Changed
+
+- **Perfil en español reentrenado contra el FP de resúmenes** (fase
+  pesos/resúmenes, 2026-12-19): estilometría y ensemble reajustados con un
+  bloque de resúmenes académicos (974 humanos de train + 789 de IA emparejados
+  por título) a peso de muestra 0,5, elegido entre 9 variantes pre-declaradas
+  con una regla fijada antes de ver datos. FP en resúmenes humanos de
+  validación (fuentes no vistas) 28,1 % → 11,2 %; en el test reservado de 189,
+  39,2 % → 21,7 %. Coste: detección del banco 128/138 → 125/138 y LOGO
+  85,0 % → 83,3 %; FP del banco 9/393 → 8/393. El aviso de texto corto y el de
+  fiabilidad en español declaran las cifras nuevas. Detalle en
+  `docs/SPANISH.md`.
+
 ## [1.2.0] - 2026-12-18
 
 ### Added
