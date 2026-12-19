@@ -26,11 +26,17 @@ public sealed class CompareVersionsUseCase(DetectTextUseCase detectText, IDetect
     public async Task<VersionComparison> CompareAsync(
         string originalText, string rewrittenText, CancellationToken cancellationToken = default)
     {
-        var before = await detectText.DetectAsync(originalText, cancellationToken).ConfigureAwait(false);
-        var after = await detectText.DetectAsync(rewrittenText, cancellationToken).ConfigureAwait(false);
+        var beforeOutcome = await detectText
+            .DetectWithCacheAsync(originalText, DetectionCacheMode.ReadWrite, cancellationToken)
+            .ConfigureAwait(false);
+        var afterOutcome = await detectText
+            .DetectWithCacheAsync(rewrittenText, DetectionCacheMode.ReadWrite, cancellationToken)
+            .ConfigureAwait(false);
+        var before = beforeOutcome.Result;
+        var after = afterOutcome.Result;
 
-        var beforeExplanation = explainer.Explain(before);
-        var afterExplanation = explainer.Explain(after);
+        var beforeExplanation = explainer.Explain(before, beforeOutcome.TotalWords);
+        var afterExplanation = explainer.Explain(after, afterOutcome.TotalWords);
 
         var deltas = BuildDeltas(beforeExplanation, afterExplanation);
         var similarity = ContentWordJaccard(originalText, rewrittenText);

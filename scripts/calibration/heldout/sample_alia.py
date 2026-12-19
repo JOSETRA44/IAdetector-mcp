@@ -17,9 +17,13 @@ admiten respuestas en prosa (sin tablas; ≥70 % de las palabras en párrafos de
 ≥20 palabras), recortadas en límite de oración a 200-320 palabras.
 
 Uso: python3 -I sample_alia.py <cache_dir> <salida.jsonl> [--per-model 30] [--seed 11]
-     [--exclude <otro.jsonl>]   (pool disjunto: ni las mismas instancias ni las mismas preguntas)
+     [--exclude <otro.jsonl>]...   (pool disjunto: ni las mismas instancias ni las mismas preguntas)
+     [--native LO HI]   (respuestas CORTAS por naturaleza: longitud completa en [LO, HI]
+                         palabras, sin recortar; para el held-out de textos cortos)
 Evaluación: --per-model 30 --seed 11 → ai_alia.jsonl.
 Entrenamiento (experimento LOGO): --per-model 150 --seed 12 --exclude ai_alia.jsonl.
+Cortos nativos (fase humanizado/cortos): --per-model 40 --seed 31 --native 60 160
+  --exclude ai_alia.jsonl --exclude train_alia.jsonl → ai_alia_cortos.jsonl.
 """
 import argparse
 import glob
@@ -110,13 +114,16 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--per-model", type=int, default=30)
     ap.add_argument("--seed", type=int, default=11)
-    ap.add_argument("--exclude", help="jsonl ya muestreado: sus instancias y preguntas no se repiten")
+    ap.add_argument("--exclude", action="append", default=[],
+                    help="jsonl ya muestreado: sus instancias y preguntas no se repiten (repetible)")
+    ap.add_argument("--native", nargs=2, type=int, metavar=("LO", "HI"),
+                    help="solo respuestas cuya longitud completa está en [LO, HI]; sin recorte")
     args = ap.parse_args()
     download(args.cache)
     pool, seen = {}, set()
     excluded_questions = set()
-    if args.exclude:
-        for line in open(args.exclude, encoding="utf-8"):
+    for path in args.exclude:
+        for line in open(path, encoding="utf-8"):
             rec = json.loads(line)
             seen.add(rec["question"].split(":", 1)[1])
             excluded_questions.add(rec["meta"].get("prompt", ""))
@@ -132,7 +139,11 @@ def main():
             text, cleaned = unformat(d["response"])
             if not is_prose(text):
                 continue
-            text = trim(text)
+            if args.native:
+                lo, hi = args.native
+                text = text if lo <= words(text) <= hi else None
+            else:
+                text = trim(text)
             if not text:
                 continue
             pool.setdefault(d["response_model"], []).append((d, text, cleaned))

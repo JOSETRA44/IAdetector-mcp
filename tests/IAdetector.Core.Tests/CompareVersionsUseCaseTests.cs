@@ -15,7 +15,7 @@ public class CompareVersionsUseCaseTests
 {
     private sealed class PassThroughExplainer : IDetectionExplainer
     {
-        public DetectionExplanation Explain(DetectionResult result) => new(
+        public DetectionExplanation Explain(DetectionResult result, int? wordCount = null) => new(
             result.Verdict,
             result.AiProbability,
             result.Confidence,

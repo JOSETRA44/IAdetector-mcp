@@ -10,5 +10,10 @@ namespace IAdetector.Core.Abstractions;
 /// </summary>
 public interface IDetectionExplainer
 {
-    DetectionExplanation Explain(DetectionResult result);
+    /// <param name="result">Detección a explicar.</param>
+    /// <param name="wordCount">
+    /// Palabras del texto analizado, si se conocen. Permite avisar cuando el texto es tan
+    /// corto que el veredicto es menos fiable (medido en español, docs/SPANISH.md).
+    /// </param>
+    DetectionExplanation Explain(DetectionResult result, int? wordCount = null);
 }

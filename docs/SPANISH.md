@@ -195,6 +195,33 @@ decidió).
 
 El informe completo, con diseño, sesgos y comandos, vive fuera del repo (`~/workspace/iadetector-espanol-2026-12-18/INFORME.md`). Los held-out de terceros no se commitean: los reconstruyen los scripts de `scripts/calibration/heldout/`, y las herramientas de evaluación están en `scripts/calibration/es_*.py`.
 
+## Fase humanizado/cortos (2026-12-19): medición, sin cambio de pesos
+
+Se midió el perfil v1.2.0 en conjuntos nuevos, todos anteriores a 2022 los humanos y con
+particiones dev/test fijadas antes de mirar cifras (umbral 0,5). Resultados en **test**:
+
+- **Textos cortos por naturaleza** (no recortes): el perfil marcó como IA **74/189 (39 %)**
+  resúmenes académicos humanos: 28/97 resúmenes de tesis de pregrado de la UCSM y 46/92
+  resúmenes de artículos SciELO de 7 países. Las noticias cortas, en cambio, salen bien (4/94).
+  El problema es el **género «resumen»**, más que la longitud: las introducciones de los
+  mismos tipos de trabajo, con 200–320 palabras, dan un 3 %. Detección de IA corta: 77/112
+  respuestas cortas ALIA y 60/68 resúmenes de IA para los mismos títulos.
+- **Humanizado** (290 reescrituras de 58 textos de IA del test de V6, con Claude y ChatGPT/Codex
+  y tres prompts): se detecta el **61 %**. Con un prompt de «humanizador» detallado, el 33 %
+  (Claude) y el 55 % (Codex). Con «que parezca de un estudiante», el 53 % y el 74 %. Con una
+  paráfrasis neutra, el 88 %.
+- Ninguna variante probada (reentrenar con resúmenes, con humanizado o desplazar el umbral en
+  textos cortos) mejora sin subir los falsos positivos del banco V6 o sin perder detección
+  corta: no se cambian los pesos. `explain_detection` añade un **aviso específico** con estas
+  cifras cuando un texto en español tiene menos de 200 palabras.
+- **Texto mezclado** (español + abstract en inglés): enrutarlo al perfil español recupera
+  detecciones (IA: 33/48 → 44/48 con el motor real), pero en resúmenes humanos bilingües sube
+  los falsos positivos de 1/147 a 64/147, por el problema del género anterior. Queda pendiente.
+
+Informe completo fuera del repo (`~/workspace/iadetector-espanol-2026-12-18/FASE-HUMANIZADO-CORTOS.md`);
+scripts: `scripts/calibration/es_v6.py`, `es_hc_eval.py`, `es_hc_experiment.py` y los
+generadores de `scripts/calibration/heldout/`.
+
 ## La decisión que quedó (resuelta en la 3.2)
 
 Calibrar un **perfil en español** (`EnsembleWeightsEs.json` + enrutado por idioma en

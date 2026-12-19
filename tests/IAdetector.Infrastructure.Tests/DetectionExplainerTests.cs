@@ -90,6 +90,46 @@ public class DetectionExplainerTests
     }
 
     [Fact]
+    public void Explain_ShortSpanishText_AddsShortTextWarning()
+    {
+        var result = new DetectionResult(
+            Verdict.LikelyAI, 0.8, 0.8,
+            [new SignalScore("burstiness", 0.3, 0.4, 1.0, "")],
+            ChunkInfo: null, DetectedLanguage: TextLanguage.Spanish);
+
+        var explanation = Explainer().Explain(result, wordCount: 120);
+
+        Assert.Contains(explanation.Warnings, w => w.StartsWith("Texto corto (120 palabras)", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(DetectionExplainer.ShortSpanishTextWords)]
+    [InlineData(450)]
+    public void Explain_SpanishTextNotShortOrUnknownLength_NoShortTextWarning(int? words)
+    {
+        var result = new DetectionResult(
+            Verdict.LikelyHuman, 0.1, 0.8,
+            [new SignalScore("burstiness", 0.3, 0.4, 1.0, "")],
+            ChunkInfo: null, DetectedLanguage: TextLanguage.Spanish);
+
+        Assert.DoesNotContain(Explainer().Explain(result, words).Warnings,
+            w => w.StartsWith("Texto corto", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Explain_ShortEnglishText_NoShortTextWarning()
+    {
+        // El aviso por longitud es solo del perfil español: el inglés no cambia.
+        var result = new DetectionResult(
+            Verdict.LikelyHuman, 0.1, 0.8,
+            [new SignalScore("burstiness", 0.3, 0.4, 1.0, "")],
+            ChunkInfo: null, DetectedLanguage: TextLanguage.English);
+
+        Assert.Empty(Explainer().Explain(result, wordCount: 80).Warnings);
+    }
+
+    [Fact]
     public void Explain_EnglishResult_NoLanguageWarnings()
     {
         var result = new DetectionResult(
