@@ -321,3 +321,22 @@ informal hace que lo impersonal parezca IA, igual que el humanizado hacía que l
 pareciera IA. Para desbloquear, el registro informal necesita también textos IA emparejados.
 En `scripts/calibration/corpus_informal/` están los scripts de descarga y construcción, el
 manifiesto sin texto y la verificación de solape.
+
+## Fase informal-ia (2026-12-19): IA emparejada en registro informal, sin cambio de pesos
+
+Para que el registro dejara de predecir la clase, se generaron **878 comentarios de discusión
+IA**: Codex gpt-6-luna 460 y Claude claude-sonnet-5-5 418. Están emparejados por página base y
+banda de longitud con el corpus humano informal (train 691, validación 187). El generador solo
+recibió el título del artículo, nunca texto humano. El corpus tiene solape cero con todos los
+conjuntos previos y con el informal humano. Repetida la misma rejilla de 8 variantes con el bloque
+informal emparejado y 12 criterios fijados antes (los 10 previos más detección de IA informal
+de validación y sesgo de generador por LOGO):
+- **Producción detecta poco la IA informal:** 80/187 = 42,8 % (Claude 33 %, Codex 50 %).
+- **Con el bloque emparejado:** 88–94 %, con FP informal de 4,3–5,3 % y humanizado CV de 82–89 %.
+- **Pero sigue subiendo el FP de lo formal:** banco 13–16/393, resúmenes internos 54–63/295,
+  validación 47–54/320.
+- **Sesgo de generador:** quitar la IA de Claude del entrenamiento deja su detección en 62–66 %,
+  frente al 83–89 % del modelo completo.
+- **Resultado:** ninguna variante pasa y los pesos no cambian.
+
+Scripts en `scripts/calibration/corpus_informal_ia/`; el manifiesto no lleva texto.
