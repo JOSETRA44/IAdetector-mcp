@@ -238,3 +238,18 @@ señal ONNX para español — decisión que, según la síntesis del proyecto, s
 *después* de tener corpus y medición, no antes. Mientras tanto, el comportamiento
 honesto es el de esta fase: medir lo medible, avisar de lo que no, y no vender el
 veredicto en español como si fuera el de inglés.
+
+## Corpus de resúmenes para la siguiente fase (2026-12-18/19)
+
+Para repetir la variante R (reentrenar con resúmenes) con garantías se
+construyó un corpus de entrenamiento de **1.294 resúmenes académicos
+humanos** en español anteriores a 2022 (644 SciELO de 9 colecciones y
+314 revistas; 650 de 9 repositorios DSpace de Perú, Colombia y Ecuador),
+con partición train/validación por fuente entera (974/320) y **solape
+cero verificado** contra los 6.352 textos de todos los conjuntos ya
+usados, incluidos los 189 resúmenes de test. El FP base de V6 sobre el
+corpus es 422/1.294 = 32,6 %. Los textos no se versionan (licencias
+mayoritariamente CC BY-NC o no declaradas): en
+`scripts/calibration/corpus/` van los scripts de descarga y construcción,
+el manifiesto con procedencia y hashes, y la verificación de solape.
+Sin cambios de pesos en esta fase.
