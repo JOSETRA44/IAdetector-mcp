@@ -121,8 +121,10 @@ public sealed class DetectionTools(
                 $"El texto excede el límite de {MaxInlineTextLength} caracteres para análisis inline ({text.Length} recibidos). Usa 'detect_file' para archivos largos.");
         }
 
-        var result = await detectText.DetectAsync(text, cancellationToken).ConfigureAwait(false);
-        var explanation = explainer.Explain(result);
+        var outcome = await detectText
+            .DetectWithCacheAsync(text, DetectionCacheMode.ReadWrite, cancellationToken)
+            .ConfigureAwait(false);
+        var explanation = explainer.Explain(outcome.Result, outcome.TotalWords);
         return JsonSerializer.Serialize(explanation, IAdetectorJsonContext.Default.DetectionExplanation);
     }
 

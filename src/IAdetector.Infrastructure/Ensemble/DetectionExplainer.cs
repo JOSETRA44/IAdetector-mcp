@@ -77,7 +77,13 @@ public sealed class DetectionExplainer : IDetectionExplainer
         _spanishRanges = spanishRanges;
     }
 
-    public DetectionExplanation Explain(DetectionResult result)
+    /// <summary>
+    /// Por debajo de este número de palabras, un texto en español recibe el aviso específico
+    /// de texto corto (medición de la fase humanizado/cortos, docs/SPANISH.md).
+    /// </summary>
+    public const int ShortSpanishTextWords = 200;
+
+    public DetectionExplanation Explain(DetectionResult result, int? wordCount = null)
     {
         ArgumentNullException.ThrowIfNull(result);
 
@@ -103,7 +109,7 @@ public sealed class DetectionExplainer : IDetectionExplainer
             diagnostics,
             actions,
             result.DetectedLanguage,
-            BuildWarnings(result.DetectedLanguage));
+            BuildWarnings(result.DetectedLanguage, wordCount));
     }
 
     /// <summary>
@@ -112,7 +118,37 @@ public sealed class DetectionExplainer : IDetectionExplainer
     /// experimento del 2026-12-18 (señal estilométrica) y sus límites conocidos:
     /// textos cortos y reescritura deliberada.
     /// </summary>
-    private static IReadOnlyList<string> BuildWarnings(TextLanguage language) => language switch
+    private static IReadOnlyList<string> BuildWarnings(TextLanguage language, int? wordCount)
+    {
+        var warnings = LanguageWarnings(language).ToList();
+        if (language == TextLanguage.Spanish && wordCount is > 0 and < ShortSpanishTextWords)
+        {
+            warnings.Add(ShortSpanishTextWarning(wordCount.Value));
+        }
+
+        return warnings;
+    }
+
+    /// <summary>
+    /// Aviso de texto corto en español, con las cifras medidas en textos cortos por
+    /// naturaleza (no recortes): resúmenes humanos de tesis y artículos anteriores a 2022.
+    /// </summary>
+    private static string ShortSpanishTextWarning(int words) =>
+        $"Texto corto ({words} palabras): por debajo de {ShortSpanishTextWords} palabras el "
+        + "veredicto en español es mucho menos fiable. " + ShortSpanishEvidence;
+
+    /// <summary>
+    /// Cifras medidas en el test reservado de la fase humanizado/cortos (2026-12-19): 74/189
+    /// resúmenes humanos (tesis UCSM 28/97, SciELO 46/92), noticias cortas 4/94, IA corta
+    /// 77/112 (ALIA) y 60/68 (resúmenes de IA).
+    /// </summary>
+    private const string ShortSpanishEvidence =
+        "Medido con textos cortos por naturaleza anteriores a 2022: marcó como IA el 39 % de los "
+        + "resúmenes académicos humanos (29 % de los resúmenes de tesis de pregrado, 50 % de los de "
+        + "artículos) y el 4 % de las noticias cortas, y detectó entre el 69 % y el 88 % de los "
+        + "textos cortos de IA. En un texto así, un resultado «IA» no basta como evidencia.";
+
+    private static IReadOnlyList<string> LanguageWarnings(TextLanguage language) => language switch
     {
         TextLanguage.Spanish =>
         [
