@@ -293,3 +293,31 @@ mayoritariamente CC BY-NC o no declaradas): en
 `scripts/calibration/corpus/` van los scripts de descarga y construcción,
 el manifiesto con procedencia y hashes, y la verificación de solape.
 Sin cambios de pesos en esta fase.
+
+## Fase informal (2026-12-19): corpus humano informal, sin cambio de pesos
+
+En la fase anterior, entrenar con reescrituras humanizadas subía la detección de humanizado,
+pero también el FP: el modelo aprendía «coloquial = IA» porque no veía humanos coloquiales.
+Para corregirlo se construyó un corpus de **1.693 comentarios de páginas de discusión de
+es.wikipedia** con fecha anterior a 2022-11:
+- licencia CC BY-SA;
+- firmas, menciones, IP y alias descartados, no sustituidos;
+- partición por página base: train 1.092 (310 páginas) y validación 601 (173 páginas);
+- **solape cero** con todos los conjuntos ya usados.
+
+FP base del perfil instalado: 5,1 % en train y 5,8 % en validación.
+
+Experimento: 8 variantes de una rejilla fijada antes de ver resultados (humanizado h ∈ {1, 2},
+informal i ∈ {0,5, 1} y dos modos). Cada variante se juzgó con 10 criterios: los 8 de la fase
+anterior y dos nuevos de FP informal.
+- **Lo que mejoró en todas:** el humanizado sube de 63,1 % a 76–85 % y el FP informal de
+  validación baja de 5,8 % a 1,7–2,7 %.
+- **Lo que empeoró en todas:** el FP de resúmenes académicos (internos 54–69/295, validación
+  42–55/320) y el del banco V6 (9–17/393).
+- **Resultado:** ninguna variante pasa y los pesos no cambian.
+
+Mecanismo (ablación): un bloque de una sola clase enseña el registro, no la autoría. El bloque
+informal hace que lo impersonal parezca IA, igual que el humanizado hacía que lo coloquial
+pareciera IA. Para desbloquear, el registro informal necesita también textos IA emparejados.
+En `scripts/calibration/corpus_informal/` están los scripts de descarga y construcción, el
+manifiesto sin texto y la verificación de solape.
