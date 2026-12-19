@@ -222,6 +222,46 @@ Informe completo fuera del repo (`~/workspace/iadetector-espanol-2026-12-18/FASE
 scripts: `scripts/calibration/es_v6.py`, `es_hc_eval.py`, `es_hc_experiment.py` y los
 generadores de `scripts/calibration/heldout/`.
 
+## Fase pesos/resúmenes (2026-12-19): candidato completo w=0,5
+
+Contra el FP del género «resumen» se reentrenó con un bloque nuevo: los 974
+resúmenes humanos de train del corpus de resúmenes (1.294; validación de 320
+por fuente entera) + resúmenes de IA emparejados por título (solo título, tipo,
+longitud y estructura espejo; nunca el texto humano). De los 1.294 previstos
+hubo 949 (train 789: 469 ChatGPT/Codex + 320 Gemini/Antigravity; validación 160,
+todos ChatGPT: Antigravity agotó su cuota y no se rellenó con otra cosa).
+Regla de elección y rejilla de 9 variantes (completo / solo ensemble / solo
+estilometría × peso del bloque 1,0/0,5/0,25) fijadas antes de ver datos;
+selección solo con validación + banco + LOGO + noticias dev, umbral 0,5.
+
+Aceptables según la regla: completo w=0,5, completo w=0,25 y solo
+estilometría w=0,25. Gana **completo w=0,5** (menor FP de validación):
+
+| | V6 | Candidato |
+|---|---|---|
+| FP resúmenes validación (320, fuentes no vistas) | 90 = 28,1 % | **36 = 11,2 %** |
+| Detección resúmenes IA validación (160, solo ChatGPT) | 159 = 99,4 % | 154 = 96,2 % |
+| FP banco V6 (393) | 9 = 2,3 % | 8 = 2,0 % |
+| Detección banco V6 (138) | 128 = 92,8 % | 125 = 90,6 % |
+| LOGO media (4 generadores ALIA) | 85,0 % | 83,3 % (pasa por 1 detección) |
+| FP noticias cortas dev (94) | 4 | 2 |
+| FP resúmenes test 189 (una vez, al final) | 74 = 39,2 % | **41 = 21,7 %** |
+| Detección humanizado test (290, una vez) | 176 = 60,7 % | 180 = 62,1 % |
+
+Costes y límites: se pierden 3 detecciones del banco y 2 de LOGO; la variante
+con menos FP (completo w=1,0, 29/320) quedó fuera por LOGO (81,7 % < 82 %),
+así que w=0,5 gana por la regla, no por una diferencia demostrada. Recalibrar
+solo el ensemble no basta (FP validación 20–24 %): el cambio está en la señal
+de estilometría. Aun así, ~1 de cada 5 resúmenes humanos sigue saliendo como
+IA: el aviso de texto corto se mantiene, con las cifras nuevas. Sesgos:
+generadores IA de familias ya vistas; resúmenes IA inventados desde el título;
+validación IA solo ChatGPT; sin corpus humano informal.
+
+Scripts: `scripts/calibration/es_pesos_experiment.py` (aborta si la réplica V6
+no reproduce el banco exacto 9/393 y 128/138) y
+`scripts/calibration/corpus/generate_ai_paired.py`. Informe completo fuera del
+repo (`~/workspace/iadetector-espanol-2026-12-18/FASE-PESOS-RESUMENES.md`).
+
 ## La decisión que quedó (resuelta en la 3.2)
 
 Calibrar un **perfil en español** (`EnsembleWeightsEs.json` + enrutado por idioma en

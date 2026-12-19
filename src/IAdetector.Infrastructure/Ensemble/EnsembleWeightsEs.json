@@ -1,30 +1,46 @@
 {
-  "intercept": -4.691926051593417,
+  "intercept": -4.2022899762627555,
   "weights": {
-    "burstiness": 2.9405478283980857,
-    "type-token-ratio": -0.002584309671331218,
-    "lexical-entropy": -0.002584309671331218,
-    "compression-ratio": -0.8714528883241658,
-    "ngram-repetition": 0.3083355852807272,
+    "burstiness": 2.640926043394706,
+    "type-token-ratio": -0.06909032139627225,
+    "lexical-entropy": -0.06909032139627225,
+    "compression-ratio": -1.1211537719634108,
+    "ngram-repetition": -0.24514758883528173,
     "onnx-classifier": 0.0,
     "perplexity": 0.0,
-    "es-stylometry": 6.418948648918733
+    "es-stylometry": 6.493527785960378
   },
   "trainedOn": {
-    "samples": 3470,
-    "cvAccuracy": 0.9144092219020173
+    "samples": 5233,
+    "baseV6Samples": 3470,
+    "summariesBlock": {
+      "humanSummaries": 974,
+      "aiSummaries": 789,
+      "aiByGenerator": {
+        "resumen-ia:antigravity": 320,
+        "resumen-ia:codex": 469
+      },
+      "blockSampleWeight": 0.5,
+      "aiPairedAvailable": "949/1294 (sin relleno)",
+      "lengthAugmentation": "solo base V6"
+    },
+    "variant": "completo w=0.5",
+    "script": "scripts/calibration/es_pesos_experiment.py",
+    "rule": "fase-pesos/orden.md 2026-12-18 (selección solo validación+banco+LOGO+noticias dev)",
+    "cvAccuracy": 0.9044525128989107
   },
   "evaluation": {
-    "method": "GroupKFold(5) por grupo, fuera de fold; estilometría apilada fuera de fold; class_weight=balanced; aumento por longitud (copias de 60-150 palabras)",
+    "method": "GroupKFold(5) por grupo (resumen IA con su humano), fuera de fold; estilometría apilada fuera de muestra; class_weight balanceado ponderado; aumento por longitud solo en la base V6; peso de muestra del bloque resúmenes 0.5",
     "groupedByQuestion": {
-      "accuracy": 0.9144092219020173,
-      "auroc": 0.9662530835998172
+      "accuracy": 0.9044525128989107,
+      "auroc": 0.9610689025483226
     },
     "heldOut": {
-      "humanFalsePositives": "9/393",
-      "aiDetected": "128/138",
-      "auroc": 0.9873,
-      "note": "Python (réplica); ver INFORME del 2026-12-18 para el motor real"
+      "humanFalsePositives": "8/393",
+      "aiDetected": "125/138",
+      "auroc": 0.9855,
+      "summariesValidationFP": "36/320",
+      "note": "Python (réplica); falta paridad con el motor real"
     }
   }
 }

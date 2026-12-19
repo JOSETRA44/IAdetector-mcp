@@ -197,8 +197,8 @@ python scripts/calibration/fit_logistic_regression.py scripts/calibration/data/f
 - El perfil de inglés está calibrado sobre un subconjunto de HC3. El español
   tiene perfil propio con señal estilométrica (v1.2.0): en held-out de prosa
   humana moderna y generadores no usados para ajustar, falsos positivos
-  2,3 % y detección 92,8 %. Límites: con ~100 palabras el 15 % de los textos
-  académicos humanos salen como IA, y el texto de IA reescrito a propósito
+  2,0 % y detección 90,6 %. Límites: el 22 % de los resúmenes académicos
+  humanos salen como IA, y el texto de IA reescrito a propósito
   para parecer humano puede no detectarse. Otros idiomas: sin validar.
   Detalle en `docs/SPANISH.md`.
 

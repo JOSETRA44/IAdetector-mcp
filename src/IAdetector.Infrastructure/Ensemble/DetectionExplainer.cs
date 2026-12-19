@@ -138,25 +138,25 @@ public sealed class DetectionExplainer : IDetectionExplainer
         + "veredicto en español es mucho menos fiable. " + ShortSpanishEvidence;
 
     /// <summary>
-    /// Cifras medidas en el test reservado de la fase humanizado/cortos (2026-12-19): 74/189
-    /// resúmenes humanos (tesis UCSM 28/97, SciELO 46/92), noticias cortas 4/94, IA corta
-    /// 77/112 (ALIA) y 60/68 (resúmenes de IA).
+    /// Cifras del perfil de la fase pesos/resúmenes (2026-12-19) en el test reservado de la
+    /// fase humanizado/cortos, medido una vez al final: 41/189 resúmenes humanos (tesis UCSM
+    /// 13/97, SciELO 28/92); noticias cortas dev 2/94. Con V6 eran 74/189 (39 %).
     /// </summary>
     private const string ShortSpanishEvidence =
-        "Medido con textos cortos por naturaleza anteriores a 2022: marcó como IA el 39 % de los "
-        + "resúmenes académicos humanos (29 % de los resúmenes de tesis de pregrado, 50 % de los de "
-        + "artículos) y el 4 % de las noticias cortas, y detectó entre el 69 % y el 88 % de los "
-        + "textos cortos de IA. En un texto así, un resultado «IA» no basta como evidencia.";
+        "Medido con textos cortos por naturaleza anteriores a 2022: marcó como IA el 22 % de los "
+        + "resúmenes académicos humanos (13 % de los resúmenes de tesis de pregrado, 30 % de los de "
+        + "artículos) y el 2 % de las noticias cortas. En un texto así, un resultado «IA» no basta "
+        + "como evidencia.";
 
     private static IReadOnlyList<string> LanguageWarnings(TextLanguage language) => language switch
     {
         TextLanguage.Spanish =>
         [
             "Texto en español: se aplicó el perfil calibrado en español con señal estilométrica "
-            + "(experimento del 2026-12-18, docs/SPANISH.md). En held-out de prosa humana moderna "
-            + "(artículos académicos peruanos, tesis de pregrado, noticias) marcó como IA el 2,3 % "
-            + "de los textos humanos y detectó el 92,8 % de los textos de IA; ante un generador "
-            + "no visto en el entrenamiento, entre el 80 % y el 93 %. Los modelos ONNX son de "
+            + "(experimento del 2026-12-19, docs/SPANISH.md). En held-out de prosa humana moderna "
+            + "(artículos académicos peruanos, tesis de pregrado, noticias) marcó como IA el 2,0 % "
+            + "de los textos humanos y detectó el 90,6 % de los textos de IA; ante un generador "
+            + "no visto en el entrenamiento, entre el 77 % y el 93 %. Los modelos ONNX son de "
             + "inglés y aquí pesan 0. Con menos de ~150 palabras el resultado es menos fiable "
             + "(más falsos positivos en prosa académica corta), y un texto de IA reescrito a "
             + "propósito para parecer humano puede no detectarse: trata el resultado como una "

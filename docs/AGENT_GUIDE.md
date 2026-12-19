@@ -126,9 +126,9 @@ El detalle completo, con ejemplos de decisiones, está en
   pregunta): accuracy 0,9697, AUROC 0,9924.
 - **Español**: perfil propio con señal estilométrica (v1.2.0). Medido en
   held-out de prosa humana moderna y generadores no usados para ajustar:
-  falsos positivos 2,3 %, detección 92,8 %; ante un generador fuera del
-  entrenamiento, detección 80–93 %. Límites declarados: con ~100 palabras el
-  15 % de los textos académicos humanos salen como IA, y el texto de IA
+  falsos positivos 2,0 %, detección 90,6 %; ante un generador fuera del
+  entrenamiento, detección 77–93 %. Límites declarados: el 22 % de los
+  resúmenes académicos humanos salen como IA, y el texto de IA
   reescrito a propósito para parecer humano puede no detectarse. El propio
   `explain_detection` lo declara en `warnings`; detalle en `SPANISH.md`.
 - **`Unknown`**: se aplica el perfil de inglés y va con aviso.
