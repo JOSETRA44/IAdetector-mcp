@@ -340,3 +340,27 @@ de validación y sesgo de generador por LOGO):
 - **Resultado:** ninguna variante pasa y los pesos no cambian.
 
 Scripts en `scripts/calibration/corpus_informal_ia/`; el manifiesto no lleva texto.
+
+## Fase registro (2026-12-20): señal condicionada al registro, sin cambio de pesos
+
+Para que lo aprendido en discusiones no moviera noticias y resúmenes, se probó a condicionar la señal
+al registro. Un enrutador de registro (LR sobre los 127 rasgos, entrenado para separar formal de
+informal con la autoría equilibrada dentro de cada registro) decide entre producción intacta y un
+perfil informal (enrutado duro o mezcla suave), o alimenta rasgos de interacción `[x, s, s·x]`.
+Rejilla de 6 variantes y 13 criterios fijados antes (los 12 previos más fuga del enrutado), con los
+mismos corpus y sin generar nada nuevo:
+- **Con perfiles enrutados, el compromiso con lo formal casi desaparece:** resúmenes internos 49/295,
+  validación 37–38/320 y noticias cortas 1/94 (como producción), con la IA informal al 88–93 % y el
+  humanizado CV al 72–77 %.
+- **Pero el banco queda en 9/393** (umbral 8): una noticia de FakeDeS B enrutada a informal. El
+  enrutador manda a informal un 30 % de las noticias; ningún umbral separa esas noticias del
+  humanizado coloquial.
+- **El sesgo de generador sigue:** sin IA de Claude en el entrenamiento, su detección cae al 58–69 %
+  (brecha de 24–28 pp frente al modelo completo). El registro no lo arregla.
+- **La interacción en un modelo lineal único** vuelve a subir el FP formal (banco 9–12, validación
+  41–44/320).
+- **Resultado:** ninguna variante pasa y los pesos no cambian. Lo que desbloquearía: más generadores
+  en la IA informal y noticias como clase formal explícita del enrutador.
+
+Scripts: `scripts/calibration/es_registro_experiment.py`, `es_registro_diag.py`,
+`es_registro_tabla.py`; regla prefijada en `scripts/calibration/es_registro_regla.md`.
