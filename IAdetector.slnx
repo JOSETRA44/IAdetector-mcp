@@ -12,6 +12,10 @@
     <Project Path="tests/IAdetector.Integration.Tests/IAdetector.Integration.Tests.csproj" />
     <Project Path="tests/IAdetector.Mcp.Tests/IAdetector.Mcp.Tests.csproj" />
   </Folder>
+  <Folder Name="/prototypes/">
+    <Project Path="prototypes/IAdetector.RegisterRouting/IAdetector.RegisterRouting.csproj" />
+    <Project Path="prototypes/IAdetector.RegisterRouting.Tests/IAdetector.RegisterRouting.Tests.csproj" />
+  </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/IAdetector.Calibration/IAdetector.Calibration.csproj" />
     <Project Path="tools/IAdetector.Benchmarks/IAdetector.Benchmarks.csproj" />

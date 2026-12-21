@@ -364,3 +364,43 @@ mismos corpus y sin generar nada nuevo:
 
 Scripts: `scripts/calibration/es_registro_experiment.py`, `es_registro_diag.py`,
 `es_registro_tabla.py`; regla prefijada en `scripts/calibration/es_registro_regla.md`.
+
+## Fase noticias (2026-12-21): noticias como clase propia del enrutador, candidato sin adoptar
+
+La fase registro se quedó a un texto del umbral del banco: una noticia de FakeDeS B que el enrutador
+mandaba al perfil informal. En esta fase las noticias de entrenamiento (FakeDeS A, agrupadas por
+medio) pasan a ser una clase propia del enrutador. Se probaron dos diseños:
+- **tres clases:** LR multinomial {formal-otro, noticias, informal};
+- **binario con bloque de noticias:** la LR binaria de siempre, con las noticias a 1/4 del peso.
+
+Cada diseño se combinó con mezcla suave y con enrutado duro. El perfil informal y el formal
+(producción intacta) son los mismos de la mejor variante de la fase registro. La regla tenía 14
+criterios y se fijó antes de correr nada: los 13 previos más uno de fuga de la clase noticias.
+- **Réplica:** la mejor variante de la fase registro se reproduce exacta, tanto en el contexto
+  completo como en CV y LOGO.
+- **tres-clases mezcla-suave cumple los 14 criterios** (candidato pleno):
+  - banco 8/393 y 126/138;
+  - humanizado CV 74,4 % (+11,3 pp, McNemar p = 7,6·10⁻⁶);
+  - IA informal de validación 88,8 %;
+  - resúmenes 49/295 y 38/320, noticias cortas 2/94.
+
+  El enrutador manda a informal el 10 % de FakeDeS B, frente al 30 % de antes, y el 6 % de las
+  noticias cortas, frente al 33 %.
+- **Márgenes mínimos:**
+  - el banco queda justo en 8;
+  - el criterio 12 (sesgo de generador) pasa por un texto: LOGO-informal de Claude 52/84 con un
+    mínimo de 52. Pasa porque baja el techo con Claude visto (81 %, antes 88 %), no porque mejore
+    la transferencia: el LOGO-informal de Claude es 2 textos peor que antes.
+- **Medición final única:** humanizado test 62,1 % → 72,1 % (290); FP en el test de resúmenes
+  41 → 43/189.
+- **Variantes descartadas:**
+  - la binaria con mezcla suave rompe solo el 12;
+  - las de enrutado duro rompen el 1, el 2 y el 12.
+
+**Pesos de producción sin cambios.** El candidato (JSON de parámetros) y un prototipo de motor fuera
+de `src/` (`prototypes/IAdetector.RegisterRouting`, con test de paridad Python↔C#) quedan en un PR
+abierto, sin fusionar. Adoptarlo exige decisión humana y, por la fragilidad del criterio 12, un
+tercer generador de IA informal.
+
+Scripts: `scripts/calibration/es_noticias_experiment.py`, `es_noticias_tabla.py`,
+`es_noticias_candidato.py`; regla prefijada en `scripts/calibration/es_noticias_regla.md`.
