@@ -365,7 +365,7 @@ mismos corpus y sin generar nada nuevo:
 Scripts: `scripts/calibration/es_registro_experiment.py`, `es_registro_diag.py`,
 `es_registro_tabla.py`; regla prefijada en `scripts/calibration/es_registro_regla.md`.
 
-## Fase noticias (2026-12-21): noticias como clase propia del enrutador, candidato sin adoptar
+## Fase noticias (2026-12-21): noticias como clase propia del enrutador (adoptado en v1.3.0)
 
 La fase registro se quedó a un texto del umbral del banco: una noticia de FakeDeS B que el enrutador
 mandaba al perfil informal. En esta fase las noticias de entrenamiento (FakeDeS A, agrupadas por
@@ -397,10 +397,99 @@ criterios y se fijó antes de correr nada: los 13 previos más uno de fuga de la
   - la binaria con mezcla suave rompe solo el 12;
   - las de enrutado duro rompen el 1, el 2 y el 12.
 
-**Pesos de producción sin cambios.** El candidato (JSON de parámetros) y un prototipo de motor fuera
-de `src/` (`prototypes/IAdetector.RegisterRouting`, con test de paridad Python↔C#) quedan en un PR
-abierto, sin fusionar. Adoptarlo exige decisión humana y, por la fragilidad del criterio 12, un
-tercer generador de IA informal.
+Al cerrar la fase, el candidato (JSON de parámetros) y un prototipo de motor fuera de `src/` quedaron
+en un PR abierto, a la espera de decisión humana y, por la fragilidad del criterio 12, de un tercer
+generador de IA informal. Rosy decidió adoptarlo el 2026-12-23 sin esperar al tercer generador: ver
+la sección v1.3.0, que declara lo que eso deja abierto.
 
 Scripts: `scripts/calibration/es_noticias_experiment.py`, `es_noticias_tabla.py`,
 `es_noticias_candidato.py`; regla prefijada en `scripts/calibration/es_noticias_regla.md`.
+
+## Fase noticias IA (2026-12-21): medición, sin cambio de pesos
+
+Se midió el candidato con IA de estilo periodístico, que la fase noticias no tenía. Se generaron 178
+noticias de IA a partir de titulares de noticias A (solo el titular, la sección y la extensión),
+95 de Claude y 83 de Codex, con prompts «simple» y «redactor»:
+- detección total: producción 113/178 (63,5 %), candidato 121/178 (68,0 %), McNemar p = 0,0078;
+- Claude 46/95 (48,4 %), y con el prompt «redactor» solo 14/46 (30,4 %); Codex 75/83 (90,4 %);
+- FP en noticias humanas idénticos a producción (FakeDeS B 6/273, noticias cortas 2/94).
+
+El enrutador manda la IA noticiosa sobre todo a la ruta formal, como a las noticias humanas: el
+candidato apenas cambia nada en noticias, ni las rompe ni las arregla. Un intento posterior de cerrar
+el hueco de Claude (fase noticias-calibración) lo cerraba a costa de más FP en noticias humanas y no
+pasó sus puertas: sin candidato.
+
+## v1.3.0 (2026-12-23): enrutado por registro adoptado
+
+**Estado:** adoptado como v1.3.0 por decisión de Rosy (2026-12-23), con la variante «tres-clases
+mezcla-suave» de la fase noticias tal cual. No se reentrenó nada al integrarla.
+
+**Qué cambia en el motor.** El ensemble registrado (`RegisterRoutedEnsembleScorer`) envuelve al de
+producción (`CalibratedEnsembleScorer`). En español:
+1. calcula los rasgos de `es-stylometry` del texto;
+2. el enrutador multinomial {formal-otro, noticias, informal} da s = P(informal | texto);
+3. puntúa con el perfil formal (producción de la v1.2.0, sin tocar: `EnsembleWeightsEs.json` +
+   `SpanishStylometry.json`) y con el perfil informal (estilometría y ensemble propios);
+4. devuelve `p = (1 − s)·P_formal + s·P_informal`, con los mismos umbrales de veredicto.
+
+Fuera del español, o sin ninguna señal con datos, el resultado es el de producción tal cual: el
+inglés no cambia. La confianza (acuerdo entre señales) tampoco cambia, porque no depende del perfil.
+El enrutador y el perfil informal viajan en `src/IAdetector.Infrastructure/Ensemble/RegisterRoutingEs.json`,
+embebido. Lo escribe `scripts/calibration/es_noticias_candidato.py`, que además re-puntúa el banco
+desde ese JSON y exige 8/393 y 126/138. Al arrancar, el motor comprueba que los rasgos del JSON son
+los de `SpanishStylometry.json`, en el mismo orden. La huella de la caché incluye este JSON y la
+versión del motor pasa a 6, así que los resultados cacheados con la v1.2.0 se descartan solos.
+
+**Cifras adoptadas frente a la v1.2.0** (umbral 0,5; todas de la fase noticias y de la fase noticias
+IA, en conjuntos no usados para ajustar):
+
+| | v1.2.0 | v1.3.0 |
+|---|---|---|
+| Detección IA informal, validación (187) | 80 = 42,8 % | **166 = 88,8 %** |
+| · Claude (84) / Codex (103) | 33,3 % / 50,5 % | 81,0 % / 95,1 % |
+| FP informal, validación (601) | 35 = 5,8 % | 28 = 4,7 % |
+| Humanizado, test (290, una vez) | 180 = 62,1 % | **209 = 72,1 %** |
+| Humanizado, CV (160) | 101 = 63,1 % | 119 = 74,4 % (McNemar p = 7,6·10⁻⁶) |
+| FP banco V6 (393) | 8 | 8 |
+| Detección banco V6 (138) | 125 | 126 |
+| LOGO ALIA (4 generadores, 120) | 83,3 % | 84,2 % (77–93 % por generador) |
+| FP resúmenes, internos (295) / validación (320) | 49 / 36 | 49 / 38 |
+| FP resúmenes, test (189, una vez) | 41 = 21,7 % | 43 = 22,8 % |
+| FP noticias cortas, dev (94) | 2 | 2 |
+| Detección noticias IA (178) | 113 = 63,5 % | 121 = 68,0 % |
+
+**Paridad con la réplica.** Los tests de `IAdetector.Infrastructure.Tests` (`RegisterRoutedEnsembleScorerTests`)
+comparan el motor con la réplica Python en dos fixtures:
+- `tests/Fixtures/es-register-routing-parity.json`: los 12 textos de la paridad de la estilometría,
+  todos de prosa formal (s ≤ 0,07);
+- `tests/Fixtures/es-register-routing-informal-parity.json`: 6 textos coloquiales escritos para el
+  test (s de 0,15 a 1,0), generado por `scripts/calibration/make_register_routing_informal_fixture.py`.
+
+La desviación máxima es 2,2·10⁻¹⁶ por componentes (s, estilometría informal, P_informal, P_formal y
+P final). De extremo a extremo, con todas las señales calculadas en C#, es 1,1·10⁻¹⁶ en 14 de los 16
+textos en español. Los otros 2 tienen 20 y 37 palabras en una sola oración y declaran una desviación
+de |Δ| ≈ 0,096: la réplica modela las señales ONNX como «con datos, 0,0», y el motor sin modelos
+descargados las marca «sin datos». Así que ahí ninguna señal mide y el motor mantiene la regla de
+siempre: sin evidencia, Mixed 0,5. Con las ONNX modeladas como en la réplica, los 16 coinciden. Con
+la v1.2.0 pasaba igual: no lo introduce el enrutado.
+
+**Límites declarados:**
+- **El sesgo de generador no está resuelto.** El criterio 12 pasa por un texto: LOGO-informal de
+  Claude 52/84, con un mínimo de 52. Y pasa por la vía mala: el techo con Claude visto baja de 88,1 %
+  a 81,0 % en lugar de mejorar la transferencia. Ante IA informal de un generador no visto, la
+  detección es 61,9 % (Claude) y 89,3 % (Codex). Falta un tercer generador de IA informal: la fase
+  con Antigravity está preparada (regla sellada), pero bloqueada por cuota hasta el 2026-12-26. Si
+  con ese generador el criterio no se sostiene con margen, el 12 de hoy fue suerte de un texto.
+- **El FP de resúmenes persiste:** 43/189 resúmenes académicos humanos de test salen como IA
+  (22,8 %), 2 más que con la v1.2.0. El aviso de texto corto de `explain_detection` lo declara.
+- El FP del banco queda justo en el umbral (8/393): otra partición podría darle la vuelta.
+- La noticia de IA de Claude con prompt de «redactor» casi no se detecta (30,4 %).
+- Dominio estrecho: «informal» es solo discusión de Wikipedia y «noticias», solo FakeDeS 2021
+  (prensa mexicana, Covid). Nada mide prensa española o peruana, WhatsApp ni foros. Hay 2
+  generadores de IA informal y 2 humanizadores; la clase noticias es solo humana.
+- Las contribuciones por señal de `explain_detection` son las del perfil formal. En un texto que el
+  enrutador manda al perfil informal no explican toda la probabilidad, y el aviso de español lo dice.
+- En documentos de más de 2 500 palabras, el caso de uso analiza fragmentos, pero el enrutador lee
+  los rasgos del texto completo. Se entrenó y se midió con textos enteros mucho más cortos, así que
+  ahí opera fuera de lo medido. El cálculo de rasgos cuesta ~0,3 s por MB de texto en la VM de desarrollo (1,7 s con
+  5 MB, el máximo de `detect_file`).

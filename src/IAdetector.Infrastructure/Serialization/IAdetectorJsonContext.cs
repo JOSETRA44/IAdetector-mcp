@@ -39,4 +39,5 @@ public sealed record CachedDetectionEntry(string Version, DateTimeOffset Fetched
 [JsonSerializable(typeof(Dictionary<string, double>))]
 [JsonSerializable(typeof(EnsembleWeightsData))]
 [JsonSerializable(typeof(SpanishStylometryModel))]
+[JsonSerializable(typeof(RegisterRoutingProfile))]
 public partial class IAdetectorJsonContext : JsonSerializerContext;

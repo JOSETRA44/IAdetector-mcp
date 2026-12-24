@@ -1,6 +1,6 @@
 {
  "version": "noticias-2026-12-21",
- "status": "CANDIDATO NO ADOPTADO: PR abierto sin fusionar; pendiente de revisión de Rosy",
+ "status": "ADOPTADO en v1.3.0 (decisión de Rosy, 2026-12-23). El criterio 12 (sesgo de generador) pasa por un texto y sin mejora real; falta un tercer generador de IA informal: ver docs/SPANISH.md",
  "variant": "tres-clases mezcla-suave",
  "level": "pleno",
  "rule": "fase-noticias/regla.md 2026-12-21 (sha256 0d163425…451c)",
@@ -1310,5 +1310,5 @@
    }
   }
  },
- "formalProfile": "producción instalada (src/ intacto: EnsembleWeightsEs.json + SpanishStylometry.json)"
+ "formalProfile": "perfil español instalado: EnsembleWeightsEs.json + SpanishStylometry.json (sin cambios en v1.3.0)"
 }

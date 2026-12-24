@@ -124,13 +124,23 @@ El detalle completo, con ejemplos de decisiones, está en
 
 - **Inglés**: perfil calibrado sobre HC3 (1 684 textos, validación agrupada por
   pregunta): accuracy 0,9697, AUROC 0,9924.
-- **Español**: perfil propio con señal estilométrica (v1.2.0). Medido en
-  held-out de prosa humana moderna y generadores no usados para ajustar:
-  falsos positivos 2,0 %, detección 90,6 %; ante un generador fuera del
-  entrenamiento, detección 77–93 %. Límites declarados: el 22 % de los
-  resúmenes académicos humanos salen como IA, y el texto de IA
-  reescrito a propósito para parecer humano puede no detectarse. El propio
-  `explain_detection` lo declara en `warnings`; detalle en `SPANISH.md`.
+- **Español**: perfil propio con señal estilométrica y enrutado por registro
+  (v1.3.0): la probabilidad mezcla un perfil formal y uno informal según lo
+  coloquial que sea el texto. Medido en held-out de prosa humana moderna y
+  generadores no usados para ajustar:
+  - falsos positivos 2,0 % y detección 91,3 %;
+  - ante un generador fuera del entrenamiento, detección del 77–93 %;
+  - IA en comentarios informales, 88,8 %, con 4,7 % de falsos positivos.
+
+  Límites declarados:
+  - el 23 % de los resúmenes académicos humanos salen como IA;
+  - del texto de IA reescrito para parecer humano se detecta el 72 %;
+  - en registro informal, la IA de un generador no visto se detecta bastante
+    menos (62 % para Claude), un sesgo de generador sin resolver;
+  - en español, `logitContribution` es la del perfil formal: no explica toda
+    la probabilidad de un texto coloquial.
+
+  El propio `explain_detection` lo declara en `warnings`; detalle en `SPANISH.md`.
 - **`Unknown`**: se aplica el perfil de inglés y va con aviso.
 - Otros idiomas: sin validar. El detector de idioma solo distingue ES/EN.
 

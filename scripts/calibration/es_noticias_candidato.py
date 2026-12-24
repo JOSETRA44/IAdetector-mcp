@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Empaqueta el candidato de la fase noticias (tres-clases mezcla-suave) para el prototipo C#.
+"""Empaqueta el perfil de enrutado de registro (fase noticias, tres-clases mezcla-suave) para el motor.
 
 1. Lee los parámetros crudos que escribió es_noticias_experiment.py (--write-candidate, staging
-   fuera del repo) y escribe scripts/calibration/candidato_noticias/candidato_noticias.json con el
-   contrato que lee prototypes/IAdetector.RegisterRouting (solo números y nombres, sin texto).
+   fuera del repo) y escribe src/IAdetector.Infrastructure/Ensemble/RegisterRoutingEs.json con el
+   contrato que lee RegisterRoutedEnsembleScorer (solo números y nombres, sin texto). Adoptado en
+   v1.3.0 (decisión de Rosy, 2026-12-23); antes vivía en scripts/calibration/candidato_noticias/.
 2. Comprueba que el JSON exportado reproduce el experimento: re-puntúa el banco V6 con el candidato
    leído del JSON (enrutador + P_I) y producción instalada, y exige FP 8/393 y det 126/138.
-3. Escribe el fixture de paridad prototypes/IAdetector.RegisterRouting.Tests/Fixtures/
-   noticias-routing-parity.json con los textos del fixture ya commiteado
+3. Escribe el fixture de paridad tests/Fixtures/es-register-routing-parity.json con los textos
+   del fixture ya commiteado
    tests/Fixtures/es-stylometry-parity.json (no añade texto nuevo): señales base, probabilidad de
    producción, s del enrutador, estilometría de P_I y probabilidad final. El fixture nuevo no copia
    los textos: los referencia por índice.
@@ -30,9 +31,12 @@ from es_stylometry import FEATURE_NAMES, features, has_data  # noqa: E402
 from es_v6 import V6  # noqa: E402
 
 ROOT = HERE.parent.parent
-OUT = HERE / "candidato_noticias" / "candidato_noticias.json"
+OUT = ROOT / "src" / "IAdetector.Infrastructure" / "Ensemble" / "RegisterRoutingEs.json"
 FIX_IN = ROOT / "tests" / "Fixtures" / "es-stylometry-parity.json"
-FIX_OUT = ROOT / "prototypes" / "IAdetector.RegisterRouting.Tests" / "Fixtures" / "noticias-routing-parity.json"
+FIX_OUT = ROOT / "tests" / "Fixtures" / "es-register-routing-parity.json"
+STATUS = ("ADOPTADO en v1.3.0 (decisión de Rosy, 2026-12-23). El criterio 12 (sesgo de generador) pasa por "
+          "un texto y sin mejora real; falta un tercer generador de IA informal: ver docs/SPANISH.md")
+FORMAL_PROFILE = "perfil español instalado: EnsembleWeightsEs.json + SpanishStylometry.json (sin cambios en v1.3.0)"
 
 
 def sig(z):
@@ -72,7 +76,7 @@ def export(staging):
     names = SIGNALS + ["es-stylometry"]
     doc = {
         "version": "noticias-2026-12-21",
-        "status": "CANDIDATO NO ADOPTADO: PR abierto sin fusionar; pendiente de revisión de Rosy",
+        "status": STATUS,
         "variant": raw["variant"], "level": raw["level"], "rule": raw["rule"],
         "combine": "mezcla-suave: p = (1 - s) * P_produccion + s * P_informal; s = P(informal | rasgos)",
         "features": FEATURE_NAMES,
@@ -86,7 +90,7 @@ def export(staging):
             "ensemble": {"intercept": pi["ensemble"]["intercept"],
                          "weights": dict(zip(names, pi["ensemble"]["coef"]))},
         },
-        "formalProfile": "producción instalada (src/ intacto: EnsembleWeightsEs.json + SpanishStylometry.json)",
+        "formalProfile": FORMAL_PROFILE,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     json.dump(doc, open(OUT, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
@@ -137,7 +141,7 @@ def fixture(cand):
                       "productionProbability": pf, "routerInformal": s, "informalStylometry": pis,
                       "informalProbability": pi, "probability": (1 - s) * pf + s * pi})
     FIX_OUT.parent.mkdir(parents=True, exist_ok=True)
-    json.dump({"candidate": "scripts/calibration/candidato_noticias/candidato_noticias.json",
+    json.dump({"candidate": str(OUT.relative_to(ROOT)),
                "texts": "tests/Fixtures/es-stylometry-parity.json", "cases": cases},
               open(FIX_OUT, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     print(f"{len(cases)} casos de paridad escritos en {FIX_OUT.relative_to(ROOT)}")

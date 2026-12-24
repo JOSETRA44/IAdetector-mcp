@@ -1,5 +1,5 @@
 {
- "candidate": "scripts/calibration/candidato_noticias/candidato_noticias.json",
+ "candidate": "src/IAdetector.Infrastructure/Ensemble/RegisterRoutingEs.json",
  "texts": "tests/Fixtures/es-stylometry-parity.json",
  "cases": [
   {
