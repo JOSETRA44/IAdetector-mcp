@@ -95,7 +95,7 @@ Configurar el host MCP (ej. `.vscode/mcp.json`) y `dnx` descarga y ejecuta el se
     "IAdetector": {
       "type": "stdio",
       "command": "dnx",
-      "args": ["IAdetector.Mcp", "--version", "1.2.0", "--yes"]
+      "args": ["IAdetector.Mcp", "--version", "1.3.0", "--yes"]
     }
   }
 }
@@ -195,12 +195,17 @@ python scripts/calibration/fit_logistic_regression.py scripts/calibration/data/f
 - El clasificador RoBERTa fue entrenado para detectar salidas de GPT-2 (2019); generaliza de forma imperfecta a estilos de LLMs más recientes — de ahí el ensemble con señales complementarias.
 - La señal de perplexity es una versión simplificada (un solo modelo) de la idea de Fast-DetectGPT/Binoculars, no la razón completa entre dos modelos.
 - El perfil de inglés está calibrado sobre un subconjunto de HC3. El español
-  tiene perfil propio con señal estilométrica (v1.2.0): en held-out de prosa
-  humana moderna y generadores no usados para ajustar, falsos positivos
-  2,0 % y detección 90,6 %. Límites: el 22 % de los resúmenes académicos
-  humanos salen como IA, y el texto de IA reescrito a propósito
-  para parecer humano puede no detectarse. Otros idiomas: sin validar.
-  Detalle en `docs/SPANISH.md`.
+  tiene perfil propio con señal estilométrica y, desde la v1.3.0, enrutado por
+  registro (mezcla un perfil formal y uno informal). En held-out de prosa humana
+  moderna y generadores no usados para ajustar: falsos positivos 2,0 % y
+  detección 91,3 %. En comentarios informales detecta el 88,8 % de la IA, con
+  4,7 % de falsos positivos. Límites:
+  - el 23 % de los resúmenes académicos humanos salen como IA;
+  - del texto de IA reescrito a propósito para parecer humano se detecta el 72 %;
+  - el sesgo de generador en registro informal no está resuelto: la IA de un
+    generador no visto se detecta bastante menos (62 % para Claude).
+
+  Otros idiomas: sin validar. Detalle en `docs/SPANISH.md`.
 
 ## CLI for agents
 

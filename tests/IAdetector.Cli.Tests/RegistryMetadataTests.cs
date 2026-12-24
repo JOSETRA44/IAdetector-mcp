@@ -69,6 +69,20 @@ public sealed class RegistryMetadataTests
     }
 
     [Fact]
+    public void Los_dos_paquetes_y_sus_binarios_declaran_la_misma_version()
+    {
+        // La CLI y el servidor MCP se publican juntos con la misma versión, y los binarios deben
+        // informar esa versión (hasta 1.2.0 decían 1.0.0 porque solo se fijaba PackageVersion).
+        var mcp = File.ReadAllText(Path.Combine(Root, "src", "IAdetector.Mcp", "IAdetector.Mcp.csproj"));
+        Assert.Equal(PackageVersion(), Regex.Match(mcp, @"<PackageVersion>([^<]+)</PackageVersion>").Groups[1].Value);
+        var mcpManifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(Root, "src", "IAdetector.Mcp", ".mcp", "server.json"))).RootElement;
+        Assert.Equal(PackageVersion(), mcpManifest.GetProperty("version").GetString());
+        Assert.Equal(PackageVersion(), mcpManifest.GetProperty("packages")[0].GetProperty("version").GetString());
+        Assert.Contains("<Version>$(PackageVersion)</Version>", mcp, StringComparison.Ordinal);
+        Assert.Equal(PackageVersion(), typeof(IAdetector.Cli.Commands.DescribeCommand).Assembly.GetName().Version?.ToString(3));
+    }
+
+    [Fact]
     public void La_registry_base_url_es_una_de_las_que_el_registro_acepta()
     {
         var package = Manifest.GetProperty("packages")[0];

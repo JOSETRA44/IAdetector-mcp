@@ -7,6 +7,77 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-24
+
+La 1.2.0 tiene etiqueta y release en GitHub, pero no llegó a NuGet, que sigue
+sirviendo la 1.1.0. Quien actualice desde NuGet pasa de 1.1.0 a 1.3.0 y recibe
+también todo lo de la 1.2.0.
+
+### Changed
+
+- **Español: enrutado por registro** (fase noticias, 2026-12-21; adoptado por
+  decisión de Rosy el 2026-12-23). El español ya no se puntúa con un solo perfil.
+  Un enrutador multinomial {formal-otro, noticias, informal}, sobre los mismos
+  rasgos de `es-stylometry`, estima s = P(informal | texto). La probabilidad final
+  es `(1 − s)·P_formal + s·P_informal`:
+  - P_formal es el perfil de la 1.2.0, sin cambios;
+  - P_informal tiene estilometría y ensemble propios, entrenados con humanizado e
+    informal.
+
+  Las noticias son una clase propia del enrutador para que no se vayan al perfil
+  informal. El inglés no cambia. Variante «tres-clases mezcla-suave», la única que
+  cumplió los 14 criterios de una regla fijada antes de correr el experimento.
+  Frente a la 1.2.0, en conjuntos no usados para ajustar (umbral 0,5):
+  - IA en registro informal (comentarios de discusión, validación de 187):
+    detección 42,8 % → 88,8 %; FP informal de validación 5,8 % → 4,7 %.
+  - Texto de IA humanizado (test de 290, medido una vez): 62,1 % → 72,1 %.
+  - Banco V6: FP 8/393 igual; detección 125/138 → 126/138; LOGO de 4
+    generadores 83,3 % → 84,2 %.
+  - Noticias de IA (178, fase noticias IA): 63,5 % → 68,0 %, con los mismos FP
+    en noticias humanas.
+  - Resúmenes académicos humanos: validación 36/320 → 38/320; test 41/189 →
+    43/189 (21,7 % → 22,8 %).
+
+  Los parámetros viajan en `RegisterRoutingEs.json`, embebido junto a los demás
+  perfiles. `RegisterRoutedEnsembleScorer` reproduce la réplica Python con una
+  desviación máxima de 2,2·10⁻¹⁶. Detalle en `docs/SPANISH.md`.
+- `explain_detection`: el aviso de español declara las cifras nuevas y el sesgo de
+  generador, y avisa de que las contribuciones por señal son las del perfil formal.
+  El aviso de texto corto pasa a 23 % de resúmenes humanos marcados como IA.
+- La caché de resultados se invalida sola: la huella de calibración incluye el
+  perfil de enrutado y la versión del motor pasa a 6.
+
+### Fixed
+
+- Los binarios de la CLI y del servidor MCP informaban la versión 1.0.0 (en
+  `describe` y en la presentación MCP) porque solo se fijaba la versión del
+  paquete. Ahora la del ensamblado sale de la del paquete.
+
+### Removed
+
+- `prototypes/IAdetector.RegisterRouting` y su proyecto de tests: el scorer quedó
+  integrado en `src/` y sus tests de paridad, en `IAdetector.Infrastructure.Tests`.
+
+### Límites declarados
+
+- **El sesgo de generador no está resuelto.** El criterio 12 de la regla pasa por
+  un texto (LOGO-informal de Claude 52/84, con un mínimo de 52), y pasa por la vía
+  mala: baja el techo con Claude visto (88,1 % → 81,0 %) en lugar de mejorar la
+  transferencia. La IA informal de un generador que no se vio al entrenar se
+  detecta bastante menos: 61,9 % para Claude y 89,3 % para Codex. Falta un tercer
+  generador de IA informal. La medición con Antigravity está bloqueada por cuota
+  hasta el 2026-12-26.
+- **El FP de resúmenes persiste:** ~1 de cada 4–5 resúmenes académicos humanos
+  sale como IA (43/189 en test), 2 más que con la 1.2.0.
+- El FP del banco queda exactamente en el umbral de la regla (8/393).
+- La noticia de IA de Claude con prompt de «redactor» casi no se detecta
+  (14/46 = 30,4 %).
+- «Informal» es solo discusión de Wikipedia; «noticias», solo FakeDeS 2021
+  (prensa mexicana, Covid). Hay 2 generadores de IA informal y 2 humanizadores.
+- Un texto en español tan corto que ninguna señal mide (sin modelos ONNX
+  descargados) sigue dando «sin evidencia» (Mixed, 0,5), igual que en la 1.2.0.
+  La réplica Python calcularía ahí una mezcla.
+
 ## [1.2.0] - 2026-12-19
 
 ### Added
@@ -180,7 +251,8 @@ integridad verificable de los modelos descargados.
 - Data goes to stdout and notes to stderr, so piping to `jq` always yields
   parseable output.
 
-[Unreleased]: https://github.com/JOSETRA44/iadetector-mcp/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/JOSETRA44/iadetector-mcp/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/JOSETRA44/iadetector-mcp/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/JOSETRA44/iadetector-mcp/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/JOSETRA44/iadetector-mcp/compare/v1.0.1...v1.1.0
 [0.1.0-beta]: https://github.com/JOSETRA44/iadetector-mcp/releases/tag/v0.1.0-beta

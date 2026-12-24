@@ -25,7 +25,11 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ISignalAnalyzer, NGramRepetitionAnalyzer>();
         services.AddSingleton<ISignalAnalyzer, SpanishStylometryAnalyzer>();
 
-        services.AddSingleton<IEnsembleScorer, CalibratedEnsembleScorer>();
+        // v1.3.0: el español mezcla el perfil de producción y uno informal según el registro del
+        // texto; fuera del español es producción tal cual. Factoría explícita: el constructor
+        // completo recibe un IEnsembleScorer (el de producción) y el contenedor lo resolvería a
+        // sí mismo.
+        services.AddSingleton<IEnsembleScorer>(_ => new RegisterRoutedEnsembleScorer());
 
         services.AddSingleton<IModelCache, FileSystemModelCache>();
 

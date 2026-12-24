@@ -1,0 +1,246 @@
+{
+ "candidate": "src/IAdetector.Infrastructure/Ensemble/RegisterRoutingEs.json",
+ "texts": "tests/Fixtures/es-stylometry-parity.json",
+ "cases": [
+  {
+   "index": 0,
+   "spanish": true,
+   "hasData": true,
+   "baseSignals": {
+    "burstiness": 0.4781261674928323,
+    "type-token-ratio": 0.5,
+    "lexical-entropy": 0.5,
+    "compression-ratio": 0.5,
+    "ngram-repetition": 0.0,
+    "onnx-classifier": 0.0,
+    "perplexity": 0.0
+   },
+   "productionStylometry": 0.19907911925333005,
+   "productionProbability": 0.09308501118985785,
+   "routerInformal": 0.02525760152357577,
+   "informalStylometry": 0.3284842731822224,
+   "informalProbability": 0.22561883310690664,
+   "probability": 0.09643249765223522
+  },
+  {
+   "index": 1,
+   "spanish": true,
+   "hasData": true,
+   "baseSignals": {
+    "burstiness": 0.9026874509096005,
+    "type-token-ratio": 0.5,
+    "lexical-entropy": 0.5,
+    "compression-ratio": 0.5,
+    "ngram-repetition": 0.0,
+    "onnx-classifier": 0.0,
+    "perplexity": 0.0
+   },
+   "productionStylometry": 0.016505364212891047,
+   "productionProbability": 0.0877959490161106,
+   "routerInformal": 0.011806988145311515,
+   "informalStylometry": 0.019863473485307176,
+   "informalProbability": 0.121367893642616,
+   "probability": 0.0881923325683308
+  },
+  {
+   "index": 2,
+   "spanish": true,
+   "hasData": true,
+   "baseSignals": {
+    "burstiness": 0.5,
+    "type-token-ratio": 0.5,
+    "lexical-entropy": 0.5,
+    "compression-ratio": 0.5,
+    "ngram-repetition": 0.0,
+    "onnx-classifier": 0.0,
+    "perplexity": 0.0
+   },
+   "productionStylometry": 0.008419730370336725,
+   "productionProbability": 0.030566109847893277,
+   "routerInformal": 0.00905591240689633,
+   "informalStylometry": 0.012789737377888721,
+   "informalProbability": 0.03918460773660824,
+   "probability": 0.030644158209852505
+  },
+  {
+   "index": 3,
+   "spanish": true,
+   "hasData": true,
+   "baseSignals": {
+    "burstiness": 0.8574092783859557,
+    "type-token-ratio": 0.5,
+    "lexical-entropy": 0.5,
+    "compression-ratio": 0.5,
+    "ngram-repetition": 0.0,
+    "onnx-classifier": 0.0,
+    "perplexity": 0.0
+   },
+   "productionStylometry": 0.993539989080125,
+   "productionProbability": 0.9798456879515379,
+   "routerInformal": 0.023503080284732594,
+   "informalStylometry": 0.9928868448234769,
+   "informalProbability": 0.9844104518686702,
+   "probability": 0.9799529739643631
+  },
+  {
+   "index": 4,
+   "spanish": true,
+   "hasData": true,
+   "baseSignals": {
+    "burstiness": 0.9366741792994943,
+    "type-token-ratio": 0.5,
+    "lexical-entropy": 0.5,
+    "compression-ratio": 0.5,
+    "ngram-repetition": 0.0,
+    "onnx-classifier": 0.0,
+    "perplexity": 0.0
+   },
+   "productionStylometry": 0.9313425124522854,
+   "productionProbability": 0.9756228182277389,
+   "routerInformal": 0.007191873267246689,
+   "informalStylometry": 0.9437817864683309,
+   "informalProbability": 0.983057694450893,
+   "probability": 0.9756762889152935
+  },
+  {
+   "index": 5,
+   "spanish": true,
+   "hasData": true,
+   "baseSignals": {
+    "burstiness": 0.9396200892933021,
+    "type-token-ratio": 0.5,
+    "lexical-entropy": 0.5,
+    "compression-ratio": 0.5,
+    "ngram-repetition": 0.0,
+    "onnx-classifier": 0.0,
+    "perplexity": 0.0
+   },
+   "productionStylometry": 0.8818825867409859,
+   "productionProbability": 0.966947246430538,
+   "routerInformal": 0.005338368254230933,
+   "informalStylometry": 0.9049641441384675,
+   "informalProbability": 0.978539112284156,
+   "probability": 0.9670091280792182
+  },
+  {
+   "index": 6,
+   "spanish": true,
+   "hasData": true,
+   "baseSignals": {
+    "burstiness": 0.0,
+    "type-token-ratio": 0.5,
+    "lexical-entropy": 0.5,
+    "compression-ratio": 0.5,
+    "ngram-repetition": 0.5,
+    "onnx-classifier": 0.0,
+    "perplexity": 0.0
+   },
+   "productionStylometry": 0.0001307590098905043,
+   "productionProbability": 0.007007919021204228,
+   "routerInformal": 0.00990339506130348,
+   "informalStylometry": 0.0008525703252745508,
+   "informalProbability": 0.0062713172501135395,
+   "probability": 0.007000624162862261
+  },
+  {
+   "index": 7,
+   "spanish": true,
+   "hasData": true,
+   "baseSignals": {
+    "burstiness": 0.7949168854875008,
+    "type-token-ratio": 0.5,
+    "lexical-entropy": 0.5,
+    "compression-ratio": 0.5,
+    "ngram-repetition": 0.5,
+    "onnx-classifier": 0.0,
+    "perplexity": 0.0
+   },
+   "productionStylometry": 0.8959669030940157,
+   "productionProbability": 0.9508636554940285,
+   "routerInformal": 0.06183331564127204,
+   "informalStylometry": 0.9775839211142052,
+   "informalProbability": 0.9716355896563782,
+   "probability": 0.9521480530555688
+  },
+  {
+   "index": 8,
+   "spanish": true,
+   "hasData": true,
+   "baseSignals": {
+    "burstiness": 0.5,
+    "type-token-ratio": 0.5,
+    "lexical-entropy": 0.5,
+    "compression-ratio": 0.5,
+    "ngram-repetition": 0.0,
+    "onnx-classifier": 0.0,
+    "perplexity": 0.0
+   },
+   "productionStylometry": 0.019260170538310542,
+   "productionProbability": 0.03272233541836861,
+   "routerInformal": 0.0144538044031712,
+   "informalStylometry": 0.02997096284635064,
+   "informalProbability": 0.0435626904676538,
+   "probability": 0.0328790197899119
+  },
+  {
+   "index": 9,
+   "spanish": true,
+   "hasData": true,
+   "baseSignals": {
+    "burstiness": 0.9534488202265814,
+    "type-token-ratio": 0.5,
+    "lexical-entropy": 0.5,
+    "compression-ratio": 0.5,
+    "ngram-repetition": 0.5,
+    "onnx-classifier": 0.0,
+    "perplexity": 0.0
+   },
+   "productionStylometry": 0.9978857738207092,
+   "productionProbability": 0.9827620866726656,
+   "routerInformal": 0.0011199246577856979,
+   "informalStylometry": 0.9948547600726688,
+   "informalProbability": 0.9838137937958558,
+   "probability": 0.9827632645054056
+  },
+  {
+   "index": 10,
+   "spanish": true,
+   "hasData": false,
+   "baseSignals": {
+    "burstiness": 0.5,
+    "type-token-ratio": 0.5,
+    "lexical-entropy": 0.5,
+    "compression-ratio": 0.5,
+    "ngram-repetition": 0.5,
+    "onnx-classifier": 0.0,
+    "perplexity": 0.0
+   },
+   "productionStylometry": 0.5,
+   "productionProbability": 0.4043664606705116,
+   "routerInformal": 1.681853036392772e-05,
+   "informalStylometry": 0.5,
+   "informalProbability": 0.4019340290760658,
+   "probability": 0.40436641976058696
+  },
+  {
+   "index": 11,
+   "spanish": false,
+   "hasData": false,
+   "baseSignals": {
+    "burstiness": 0.5,
+    "type-token-ratio": 0.5,
+    "lexical-entropy": 0.5,
+    "compression-ratio": 0.5,
+    "ngram-repetition": 0.5,
+    "onnx-classifier": 0.0,
+    "perplexity": 0.0
+   },
+   "productionStylometry": 0.5,
+   "productionProbability": 0.4043664606705116,
+   "routerInformal": 0.6104984986494912,
+   "informalStylometry": 0.5,
+   "informalProbability": 0.4019340290760658,
+   "probability": 0.40288146483403486
+  }
+ ]
+}

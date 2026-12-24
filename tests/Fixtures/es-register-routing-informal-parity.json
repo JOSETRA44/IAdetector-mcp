@@ -1,0 +1,132 @@
+{
+ "profile": "src/IAdetector.Infrastructure/Ensemble/RegisterRoutingEs.json",
+ "note": "Textos escritos para el test (no son de ningún corpus). Valores: réplica Python.",
+ "cases": [
+  {
+   "text": "jajaja no, eso no lo dijo así, lo leí en la página de discusión de hace dos años y era otra cosa. A ver, yo no tengo ni idea de quién puso la cita, pero si nadie trae la fuente la quito y ya, que luego se queda ahí para siempre. ¿Alguien tiene el libro? Yo lo tenía pero se lo presté a mi primo y nunca me lo devolvió, típico.",
+   "spanish": true,
+   "hasData": true,
+   "anyData": true,
+   "baseSignals": {
+    "burstiness": 0.5,
+    "type-token-ratio": 0.5,
+    "lexical-entropy": 0.5,
+    "compression-ratio": 0.5,
+    "ngram-repetition": 0.5,
+    "onnx-classifier": 0.0,
+    "perplexity": 0.0
+   },
+   "productionStylometry": 0.00012307931701990195,
+   "productionProbability": 0.02574911142840014,
+   "routerInformal": 0.999982353976474,
+   "informalStylometry": 0.04991844880994659,
+   "informalProbability": 0.03585811938409714,
+   "probability": 0.03585794100030493
+  },
+  {
+   "text": "Oye, una cosa, ¿por qué revertiste lo del estadio? Puse lo de la capacidad porque lo vi en la web del club, no me lo inventé. Vale que el enlace estaba roto, perdona, lo arreglo ahora. Pero borrar todo el párrafo me parece pasarse un poco, la verdad. Si quieres lo hablamos aquí y vemos qué dejamos.",
+   "spanish": true,
+   "hasData": true,
+   "anyData": true,
+   "baseSignals": {
+    "burstiness": 0.8876690996060693,
+    "type-token-ratio": 0.5,
+    "lexical-entropy": 0.5,
+    "compression-ratio": 0.5,
+    "ngram-repetition": 0.5,
+    "onnx-classifier": 0.0,
+    "perplexity": 0.0
+   },
+   "productionStylometry": 0.12313629389137667,
+   "productionProbability": 0.140556736098533,
+   "routerInformal": 0.9962392288947713,
+   "informalStylometry": 0.940815096299823,
+   "informalProbability": 0.9725598026296913,
+   "probability": 0.9694308295376193
+  },
+  {
+   "text": "Pues yo creo que el artículo está bastante mal. Hay frases que no se entienden, otras repetidas, y la sección de historia salta del siglo XV al XIX sin decir nada en medio. No sé si alguien se anima, yo puedo mirar lo de las fechas el finde, pero lo de la redacción no me veo.",
+   "spanish": true,
+   "hasData": true,
+   "anyData": true,
+   "baseSignals": {
+    "burstiness": 0.5,
+    "type-token-ratio": 0.5,
+    "lexical-entropy": 0.5,
+    "compression-ratio": 0.5,
+    "ngram-repetition": 0.5,
+    "onnx-classifier": 0.0,
+    "perplexity": 0.0
+   },
+   "productionStylometry": 0.0023155062612128454,
+   "productionProbability": 0.02610867334072888,
+   "routerInformal": 0.9995849954464076,
+   "informalStylometry": 0.45201473394259467,
+   "informalProbability": 0.3304870607021144,
+   "probability": 0.33036074228534434
+  },
+  {
+   "text": "¡Hola! Gracias por tu comentario. Entiendo perfectamente tu punto de vista y me parece muy valioso. Sin embargo, considero que es fundamental revisar las fuentes con atención. Además, sería interesante añadir más contexto histórico para que los lectores comprendan mejor el tema. En resumen, creo que entre todos podemos mejorar mucho el artículo. ¡Un saludo!",
+   "spanish": true,
+   "hasData": true,
+   "anyData": true,
+   "baseSignals": {
+    "burstiness": 0.28285333065937346,
+    "type-token-ratio": 0.5,
+    "lexical-entropy": 0.5,
+    "compression-ratio": 0.5,
+    "ngram-repetition": 0.5,
+    "onnx-classifier": 0.0,
+    "perplexity": 0.0
+   },
+   "productionStylometry": 0.3835128779768833,
+   "productionProbability": 0.15223414484509026,
+   "routerInformal": 0.14725464080493514,
+   "informalStylometry": 0.029169359713014126,
+   "informalProbability": 0.01698286572271386,
+   "probability": 0.1323177663195167
+  },
+  {
+   "text": "ya lo cambié, mira el historial si no me crees. era una errata nada más, ponía 1897 y es 1879, está en la fuente que ya estaba citada. no hace falta montar un drama por esto eh",
+   "spanish": true,
+   "hasData": false,
+   "anyData": true,
+   "baseSignals": {
+    "burstiness": 0.5,
+    "type-token-ratio": 0.5,
+    "lexical-entropy": 0.5,
+    "compression-ratio": 0.5,
+    "ngram-repetition": 0.5,
+    "onnx-classifier": 0.0,
+    "perplexity": 0.0
+   },
+   "productionStylometry": 0.5,
+   "productionProbability": 0.4043664606705116,
+   "routerInformal": 0.8127303391806189,
+   "informalStylometry": 0.5,
+   "informalProbability": 0.4019340290760658,
+   "probability": 0.402389549715724
+  },
+  {
+   "text": "me da igual, ponlo como quieras",
+   "spanish": false,
+   "hasData": false,
+   "anyData": true,
+   "baseSignals": {
+    "burstiness": 0.5,
+    "type-token-ratio": 0.5,
+    "lexical-entropy": 0.5,
+    "compression-ratio": 0.5,
+    "ngram-repetition": 0.5,
+    "onnx-classifier": 0.0,
+    "perplexity": 0.0
+   },
+   "productionStylometry": 0.5,
+   "productionProbability": 0.4043664606705116,
+   "routerInformal": 0.9995738774709139,
+   "informalStylometry": 0.5,
+   "informalProbability": 0.4019340290760658,
+   "probability": 0.40193506558996867
+  }
+ ]
+}

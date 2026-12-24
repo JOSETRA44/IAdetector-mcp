@@ -21,7 +21,11 @@
     <!-- Set recommended package metadata -->
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageId>IAdetector.Mcp</PackageId>
-    <PackageVersion>1.2.0</PackageVersion>
+    <PackageVersion>1.3.0</PackageVersion>
+    <!-- La versión del ensamblado sale de la del paquete: es la que anuncia el servidor al
+         presentarse (serverInfo de initialize). Hasta 1.2.0 solo se fijaba PackageVersion y
+         anunciaba 1.0.0. -->
+    <Version>$(PackageVersion)</Version>
     <PackageTags>AI; MCP; server; stdio; ai-detection</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/JOSETRA44/IAdetector-mcp</PackageProjectUrl>

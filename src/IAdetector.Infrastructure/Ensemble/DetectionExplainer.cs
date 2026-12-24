@@ -113,10 +113,10 @@ public sealed class DetectionExplainer : IDetectionExplainer
     }
 
     /// <summary>
-    /// Avisos de fiabilidad por idioma. El español tiene su propio perfil calibrado
-    /// (docs/SPANISH.md); el aviso declara el nivel medido fuera del corpus en el
-    /// experimento del 2026-12-18 (señal estilométrica) y sus límites conocidos:
-    /// textos cortos y reescritura deliberada.
+    /// Avisos de fiabilidad por idioma. El español tiene su propio perfil calibrado y, desde
+    /// v1.3.0, enrutado por registro (docs/SPANISH.md); el aviso declara el nivel medido fuera
+    /// del corpus y sus límites conocidos: textos cortos, reescritura deliberada y sesgo de
+    /// generador en el registro informal.
     /// </summary>
     private static IReadOnlyList<string> BuildWarnings(TextLanguage language, int? wordCount)
     {
@@ -138,29 +138,34 @@ public sealed class DetectionExplainer : IDetectionExplainer
         + "veredicto en español es mucho menos fiable. " + ShortSpanishEvidence;
 
     /// <summary>
-    /// Cifras del perfil de la fase pesos/resúmenes (2026-12-19) en el test reservado de la
-    /// fase humanizado/cortos, medido una vez al final: 41/189 resúmenes humanos (tesis UCSM
-    /// 13/97, SciELO 28/92); noticias cortas dev 2/94. Con V6 eran 74/189 (39 %).
+    /// Cifras del motor v1.3.0 (enrutado por registro, fase noticias 2026-12-21) en el test
+    /// reservado de la fase humanizado/cortos, medido una vez al final: 43/189 resúmenes humanos
+    /// (22,8 %; v1.2.0 daba 41/189); noticias cortas dev 2/94, igual que v1.2.0. La fase no midió
+    /// el desglose por fuente con v1.3.0 (con v1.2.0: tesis UCSM 13/97, SciELO 28/92), así que el
+    /// aviso no lo cita.
     /// </summary>
     private const string ShortSpanishEvidence =
-        "Medido con textos cortos por naturaleza anteriores a 2022: marcó como IA el 22 % de los "
-        + "resúmenes académicos humanos (13 % de los resúmenes de tesis de pregrado, 30 % de los de "
-        + "artículos) y el 2 % de las noticias cortas. En un texto así, un resultado «IA» no basta "
-        + "como evidencia.";
+        "Medido con textos cortos por naturaleza anteriores a 2022: marcó como IA el 23 % de los "
+        + "resúmenes académicos humanos (de tesis de pregrado y de artículos) y el 2 % de las "
+        + "noticias cortas. En un texto así, un resultado «IA» no basta como evidencia.";
 
     private static IReadOnlyList<string> LanguageWarnings(TextLanguage language) => language switch
     {
         TextLanguage.Spanish =>
         [
-            "Texto en español: se aplicó el perfil calibrado en español con señal estilométrica "
-            + "(experimento del 2026-12-19, docs/SPANISH.md). En held-out de prosa humana moderna "
+            "Texto en español: se aplicó el perfil calibrado en español con señal estilométrica y "
+            + "enrutado por registro (v1.3.0, docs/SPANISH.md): la probabilidad mezcla un perfil "
+            + "formal y uno informal según lo coloquial que sea el texto, y las contribuciones por "
+            + "señal que se muestran son las del perfil formal. En held-out de prosa humana moderna "
             + "(artículos académicos peruanos, tesis de pregrado, noticias) marcó como IA el 2,0 % "
-            + "de los textos humanos y detectó el 90,6 % de los textos de IA; ante un generador "
-            + "no visto en el entrenamiento, entre el 77 % y el 93 %. Los modelos ONNX son de "
-            + "inglés y aquí pesan 0. Con menos de ~150 palabras el resultado es menos fiable "
-            + "(más falsos positivos en prosa académica corta), y un texto de IA reescrito a "
-            + "propósito para parecer humano puede no detectarse: trata el resultado como una "
-            + "medida de este detector, no como una prueba.",
+            + "de los textos humanos y detectó el 91,3 % de los textos de IA; ante un generador "
+            + "no visto en el entrenamiento, entre el 77 % y el 93 %. En comentarios informales "
+            + "detectó el 88,8 % de la IA con un 4,7 % de falsos positivos, pero con solo dos "
+            + "generadores medidos y menos ante uno no visto (62 % para Claude). Los modelos ONNX "
+            + "son de inglés y aquí pesan 0. Con menos de ~150 palabras el resultado es menos "
+            + "fiable (más falsos positivos en prosa académica corta), y un texto de IA reescrito "
+            + "a propósito para parecer humano puede no detectarse (se detectó el 72 % en la "
+            + "prueba): trata el resultado como una medida de este detector, no como una prueba.",
         ],
         TextLanguage.Unknown =>
         [

@@ -54,7 +54,7 @@ Dos de las siete señales (`onnx-classifier`, `perplexity`) requieren modelos ON
 ## Limitaciones a comunicar honestamente
 
 - El clasificador ONNX (RoBERTa) fue entrenado para detectar salidas de **GPT-2** (2019); generaliza de forma imperfecta a estilos de LLMs más recientes. Un texto de un modelo moderno puede pasar desapercibido para esa señal específica — por eso el ensemble combina varias señales, no confía en una sola.
-- La calibración principal es de inglés (HC3): accuracy 0,97. El español tiene perfil propio calibrado (Fase 3.2, accuracy agrupada 0,91): funciona, pero con más cautela — la propia tool lo avisa en `warnings`. Otros idiomas no están validados. El "0%" de un bucle de reescritura es 0% frente a *este* detector, nunca indetectabilidad universal.
+- La calibración principal es de inglés (HC3): accuracy 0,97. El español tiene perfil propio (v1.3.0: señal estilométrica y enrutado por registro formal/informal; en held-out, 2,0 % de falsos positivos y 91,3 % de detección): funciona, pero con más cautela. La propia tool avisa en `warnings` de sus límites: resúmenes académicos, humanizado y sesgo de generador en registro informal. Otros idiomas no están validados. El "0%" de un bucle de reescritura es 0% frente a *este* detector, nunca indetectabilidad universal.
 - Es una estimación probabilística de un sistema heurístico, no una prueba forense. Nunca lo presentes como un hecho definitivo ("esto ES IA"); preséntalo como lo que es ("el detector estima 66% de probabilidad de IA, veredicto LikelyAI, confianza 28%").
 
 ## Cómo responder al usuario

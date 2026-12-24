@@ -56,6 +56,9 @@ public sealed class SpanishStylometryAnalyzer : ISignalAnalyzer
 
     public string Name => SignalName;
 
+    /// <summary>Nombres de los rasgos de <see cref="ComputeFeatures"/>, en orden (el perfil de enrutado se valida contra ellos).</summary>
+    public IReadOnlyList<string> FeatureNames => _model.Features;
+
     /// <summary>Recurso embebido en crudo (para la huella de versión de la caché).</summary>
     internal static Stream OpenResource() =>
         Assembly.GetExecutingAssembly().GetManifestResourceStream(ResourceName)
