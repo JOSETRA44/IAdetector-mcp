@@ -17,7 +17,8 @@ namespace IAdetector.Infrastructure.Ensemble;
 /// </list>
 /// Fuera del español, o sin ninguna señal con datos, devuelve el resultado de producción sin tocar,
 /// así que el inglés no cambia. La confianza (acuerdo entre señales) es la de producción: no depende
-/// del perfil.
+/// del perfil. En español el resultado lleva además <see cref="DetectionResult.RegisterRouting"/>: s,
+/// P_formal, P_informal y la estilometría informal usada, que <see cref="DetectionExplainer"/> desglosa.
 /// <para>
 /// Los parámetros viajan en <c>RegisterRoutingEs.json</c>; el contrato con la réplica Python
 /// (<c>scripts/calibration/es_noticias_candidato.py</c>) lo vigila el test de paridad.
@@ -64,8 +65,14 @@ public sealed class RegisterRoutedEnsembleScorer : IEnsembleScorer
         // queda fuera de lo medido (docs/SPANISH.md).
         var features = _stylometry.ComputeFeatures(sample);
         var s = RouterInformal(features);
-        var p = ((1 - s) * production.AiProbability) + (s * InformalProbability(scores, features));
-        return production with { AiProbability = p, Verdict = EnsembleMath.DetermineVerdict(p) };
+        var informalStylometry = InformalStylometryOrDefault(scores, features);
+        var informal = InformalProbability(scores, informalStylometry);
+        var p = ((1 - s) * production.AiProbability) + (s * informal);
+
+        // La mezcla viaja con el resultado tal como se calculó, para que explain_detection pueda
+        // desglosarla sin recalcular nada (y sin acceso al texto): son los mismos valores de arriba.
+        var routing = new RegisterRouting(s, production.AiProbability, informal, informalStylometry);
+        return production with { AiProbability = p, Verdict = EnsembleMath.DetermineVerdict(p), RegisterRouting = routing };
     }
 
     /// <summary>
@@ -115,9 +122,17 @@ public sealed class RegisterRoutedEnsembleScorer : IEnsembleScorer
     public double InformalProbability(IReadOnlyList<SignalScore> scores, double[] features)
     {
         ArgumentNullException.ThrowIfNull(scores);
+        return InformalProbability(scores, InformalStylometryOrDefault(scores, features));
+    }
+
+    /// <summary>
+    /// Valor que el perfil informal usa en el término de es-stylometry: su estilometría propia si la
+    /// señal tiene datos, el 0,5 convencional si no, y <see langword="null"/> si la señal no está.
+    /// </summary>
+    private double? InformalStylometryOrDefault(IReadOnlyList<SignalScore> scores, double[] features)
+    {
         var style = scores.FirstOrDefault(x => x.Name == SpanishStylometryAnalyzer.SignalName);
-        double? informalStylometry = style is null ? null : style.HasData ? InformalStylometry(features) : 0.5;
-        return InformalProbability(scores, informalStylometry);
+        return style is null ? null : style.HasData ? InformalStylometry(features) : 0.5;
     }
 
     /// <summary>

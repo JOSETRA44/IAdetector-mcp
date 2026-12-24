@@ -63,6 +63,11 @@ no solo el prefijo genérico del SDK.
   muestrearon 20 fragmentos repartidos en vez de analizarlos todos.
 - **`detectedLanguage`**: `English`, `Spanish` o `Unknown` (detector por palabras
   funcionales). Determina qué perfil de calibración se aplicó; ver «Idiomas».
+- **`registerRouting`** (solo español con alguna señal con datos, desde v1.3.0):
+  `informalWeight` (s), `formalProbability`, `informalProbability` e
+  `informalStylometry`. Son los valores con los que el motor calculó
+  `aiProbability = (1 − s)·formalProbability + s·informalProbability`. En el resto
+  de casos el campo no aparece. El desglose por señal está en `explain_detection`.
 
 Las siete señales: `burstiness`, `type-token-ratio`, `lexical-entropy`,
 `compression-ratio`, `ngram-repetition` (estadísticas) y `onnx-classifier`,
@@ -89,6 +94,28 @@ Y a nivel global: `signalsWithData`/`signalsTotal`, **`prioritizedActions`** (la
 señales fuera de rango, ordenadas por contribución), `language` y **`warnings`**
 (avisos de fiabilidad: léelos y respétalos — en especial el de español).
 
+**Español (v1.3.0): `registerRouting`.** En un texto en español con alguna señal con
+datos, la probabilidad es una mezcla de dos perfiles, `p = (1 − s)·P_formal +
+s·P_informal`, donde `s` es el peso que el enrutador de registro da al perfil
+informal. `registerRouting` la desglosa:
+
+- `informalWeight` (= `s`), `aiProbability` (la final) y `summary` (la cuenta escrita);
+- `formal` e `informal`, cada uno con `weight`, `intercept`, `logit`, `probability`,
+  `weightedProbability` (= `weight` × `probability`) y `signals[]` con `name`, `score`,
+  `coefficient` y `logitContribution` en ese perfil.
+
+Cuadra así: `logit = intercept + Σ logitContribution`, `probability = sigmoide(logit)` y
+`formal.weightedProbability + informal.weightedProbability = aiProbability`. En el
+perfil informal, `es-stylometry` usa su propia estilometría sobre los mismos rasgos.
+Ahí su `score` no es el `normalizedScore` de la señal.
+
+En español, `coefficient` y `logitContribution` de `signals[]` siguen siendo los del
+perfil formal. Cada señal trae además **`mixedLogitContribution`** = `(1 − s)·contribución
+formal + s·contribución informal`, y `prioritizedActions` se ordena por ella: en un
+texto coloquial, ordena por `mixedLogitContribution`, no por `logitContribution`. Es
+un criterio de orden, no una descomposición exacta: la exacta es `registerRouting`.
+Fuera del español, estos campos no aparecen.
+
 ## `compare_versions`: comparar sin estado
 
 No guarda nada: pasa original y reescritura en cada llamada. Devuelve `before`,
@@ -111,7 +138,8 @@ como mejora. También avisa si la longitud cambió fuera del rango [0,5×, 2×].
 
 1. `explain_detection` sobre el original. Si `signalsWithData` es 0, para: no hay
    evidencia con la que iterar.
-2. Reescribe atacando las 1–2 señales de mayor `logitContribution`, con cambios
+2. Reescribe atacando las 1–2 señales de mayor `logitContribution` (en español,
+   `mixedLogitContribution`; o sigue `prioritizedActions`, que ya usa la buena), con cambios
    pequeños y con sentido, buscando entrar en el rango humano — no un número mágico.
 3. `compare_versions` tras cada reescritura; actúa según el `outcome`.
 4. Para cuando llegues al objetivo del usuario o cuando 2–3 iteraciones seguidas no
@@ -137,8 +165,9 @@ El detalle completo, con ejemplos de decisiones, está en
   - del texto de IA reescrito para parecer humano se detecta el 72 %;
   - en registro informal, la IA de un generador no visto se detecta bastante
     menos (62 % para Claude), un sesgo de generador sin resolver;
-  - en español, `logitContribution` es la del perfil formal: no explica toda
-    la probabilidad de un texto coloquial.
+  - en español, `logitContribution` es la del perfil formal: para la mezcla
+    completa usa `registerRouting` y `mixedLogitContribution` (ver arriba);
+    `logitDelta` de `compare_versions` sigue siendo la del perfil formal.
 
   El propio `explain_detection` lo declara en `warnings`; detalle en `SPANISH.md`.
 - **`Unknown`**: se aplica el perfil de inglés y va con aviso.

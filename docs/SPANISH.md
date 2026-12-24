@@ -432,6 +432,10 @@ producción (`CalibratedEnsembleScorer`). En español:
    `SpanishStylometry.json`) y con el perfil informal (estilometría y ensemble propios);
 4. devuelve `p = (1 − s)·P_formal + s·P_informal`, con los mismos umbrales de veredicto.
 
+El resultado lleva además los valores de la mezcla tal como se usaron (`registerRouting`: s, P_formal,
+P_informal y la estilometría informal). Con ellos, `explain_detection` desglosa los dos perfiles y
+cuadra con p (ver «Límites declarados»).
+
 Fuera del español, o sin ninguna señal con datos, el resultado es el de producción tal cual: el
 inglés no cambia. La confianza (acuerdo entre señales) tampoco cambia, porque no depende del perfil.
 El enrutador y el perfil informal viajan en `src/IAdetector.Infrastructure/Ensemble/RegisterRoutingEs.json`,
@@ -487,8 +491,26 @@ la v1.2.0 pasaba igual: no lo introduce el enrutado.
 - Dominio estrecho: «informal» es solo discusión de Wikipedia y «noticias», solo FakeDeS 2021
   (prensa mexicana, Covid). Nada mide prensa española o peruana, WhatsApp ni foros. Hay 2
   generadores de IA informal y 2 humanizadores; la clase noticias es solo humana.
-- Las contribuciones por señal de `explain_detection` son las del perfil formal. En un texto que el
-  enrutador manda al perfil informal no explican toda la probabilidad, y el aviso de español lo dice.
+- **Explicación de la mezcla (acotado el 2026-12-24).** `explain_detection` trae un bloque
+  `registerRouting` con el peso del enrutador (s) y, por perfil, intercepto, contribución de cada
+  señal, logit, P y peso × P. Cuadra exacto con la probabilidad devuelta:
+  `formal.weightedProbability + informal.weightedProbability` es la P final, con la misma
+  expresión del motor. El motor no recalcula nada para esto: solo deja en el resultado s, P_formal,
+  P_informal y la estilometría informal que ya usaba (`DetectionResult.RegisterRouting`). Las
+  probabilidades no cambian, y la suite de paridad sigue igual. Lo que queda:
+  - `coefficient` y `logitContribution` de cada señal siguen siendo los del perfil formal, por
+    compatibilidad. El orden de `prioritizedActions` usa `mixedLogitContribution` =
+    (1 − s)·formal + s·informal. Es un criterio de orden razonable, no una descomposición exacta
+    de P: una mezcla de dos sigmoides no se reparte de forma aditiva por señal en una sola escala.
+    La descomposición exacta es la de cada perfil.
+  - En el perfil informal, `es-stylometry` entra con la estilometría informal (otros coeficientes
+    sobre los mismos rasgos). El rango humano de referencia y el `status` de la señal siguen siendo
+    los de la estilometría de producción.
+  - La explicación no atribuye s a rasgos concretos: el enrutador lee 125 rasgos y solo se expone
+    su salida.
+  - Si ninguna señal mide (sin evidencia, Mixed 0,5), no hay mezcla que explicar: no hay bloque
+    y el aviso lo dice.
+  - `compare_versions` sigue calculando `logitDelta` con el perfil formal.
 - En documentos de más de 2 500 palabras, el caso de uso analiza fragmentos, pero el enrutador lee
   los rasgos del texto completo. Se entrenó y se midió con textos enteros mucho más cortos, así que
   ahí opera fuera de lo medido. El cálculo de rasgos cuesta ~0,3 s por MB de texto en la VM de desarrollo (1,7 s con
