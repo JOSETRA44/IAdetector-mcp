@@ -42,10 +42,34 @@ también todo lo de la 1.2.0.
   perfiles. `RegisterRoutedEnsembleScorer` reproduce la réplica Python con una
   desviación máxima de 2,2·10⁻¹⁶. Detalle en `docs/SPANISH.md`.
 - `explain_detection`: el aviso de español declara las cifras nuevas y el sesgo de
-  generador, y avisa de que las contribuciones por señal son las del perfil formal.
-  El aviso de texto corto pasa a 23 % de resúmenes humanos marcados como IA.
+  generador. El aviso de texto corto pasa a 23 % de resúmenes humanos marcados como IA.
+- **`explain_detection` explica la mezcla que de verdad se aplicó** (2026-12-24).
+  Antes, en español, las contribuciones por señal eran solo las del perfil formal:
+  en un texto que el enrutador manda al perfil informal no cuadraban con la
+  probabilidad devuelta. Ahora, en español con alguna señal con datos, la
+  explicación trae un bloque nuevo `registerRouting` con:
+  - `informalWeight` (s);
+  - por perfil (`formal`, `informal`): `weight`, `intercept`, `logit`, `probability`,
+    `weightedProbability` y la contribución de cada señal (`signals[]`);
+  - `aiProbability` y un `summary` con la cuenta.
+
+  Cumple `logit = intercept + Σ contribuciones`, `probability = sigmoide(logit)` y
+  `formal.weightedProbability + informal.weightedProbability = aiProbability`, que es
+  la probabilidad devuelta, bit a bit. Cada señal trae además
+  `mixedLogitContribution` (`(1 − s)·formal + s·informal`), y `prioritizedActions`
+  se ordena por ella en español. La probabilidad, los veredictos, los pesos, los
+  perfiles y los umbrales no cambian: el motor solo adjunta al resultado los
+  valores que ya calculaba.
+
+  **Cambio de formato (aditivo):** los campos nuevos solo aparecen en español con
+  enrutado y no se escriben cuando no aplican, así que la salida en inglés queda
+  idéntica. Lo que ya existía no cambia de significado: `coefficient` y
+  `logitContribution` siguen siendo los del perfil formal. `detect_text`,
+  `detect_file` y `compare_versions` (sus `before`/`after`) traen en español un
+  campo `registerRouting` con s, P_formal, P_informal y la estilometría informal.
+  La salida de la CLI no cambia, porque escribe sus propios campos.
 - La caché de resultados se invalida sola: la huella de calibración incluye el
-  perfil de enrutado y la versión del motor pasa a 6.
+  perfil de enrutado y la versión del motor pasa a 7.
 
 ### Fixed
 
@@ -76,7 +100,11 @@ también todo lo de la 1.2.0.
   (prensa mexicana, Covid). Hay 2 generadores de IA informal y 2 humanizadores.
 - Un texto en español tan corto que ninguna señal mide (sin modelos ONNX
   descargados) sigue dando «sin evidencia» (Mixed, 0,5), igual que en la 1.2.0.
-  La réplica Python calcularía ahí una mezcla.
+  La réplica Python calcularía ahí una mezcla. En ese caso `explain_detection` no
+  trae `registerRouting` y su aviso dice que las contribuciones son las del perfil
+  formal.
+- `compare_versions` sigue calculando `logitDelta` con el perfil formal: en español
+  coloquial no reparte todo el cambio de probabilidad.
 
 ## [1.2.0] - 2026-12-19
 

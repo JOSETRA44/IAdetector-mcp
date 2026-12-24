@@ -1,8 +1,10 @@
+using System.Globalization;
 using System.Reflection;
 using System.Text.Json;
 using IAdetector.Core.Abstractions;
 using IAdetector.Core.Domain;
 using IAdetector.Infrastructure.Serialization;
+using IAdetector.Infrastructure.Signals;
 
 namespace IAdetector.Infrastructure.Ensemble;
 
@@ -22,6 +24,7 @@ public sealed class DetectionExplainer : IDetectionExplainer
     private readonly IReadOnlyDictionary<string, HumanRange> _ranges;
     private readonly EnsembleWeightsData _spanishWeights;
     private readonly IReadOnlyDictionary<string, HumanRange> _spanishRanges;
+    private readonly EnsembleWeightsData? _spanishInformalWeights;
 
     /// <summary>Guía de reescritura por señal cuando su puntuación supera el rango humano.</summary>
     private static readonly IReadOnlyDictionary<string, string> Guidance = new Dictionary<string, string>
@@ -54,27 +57,46 @@ public sealed class DetectionExplainer : IDetectionExplainer
     private const string EnglishRangesResource = "IAdetector.Infrastructure.Ensemble.HumanReferenceRanges.json";
     private const string SpanishRangesResource = "IAdetector.Infrastructure.Ensemble.HumanReferenceRangesEs.json";
 
+    /// <summary>
+    /// Explicador instalado: los mismos recursos embebidos que usa el motor (perfil inglés, perfil
+    /// español formal y, del enrutado por registro, el ensemble del perfil informal).
+    /// </summary>
     public DetectionExplainer()
         : this(
             EnsembleWeightsResource.Load(), LoadRanges(EnglishRangesResource),
-            EnsembleWeightsResource.LoadSpanish(), LoadRanges(SpanishRangesResource))
+            EnsembleWeightsResource.LoadSpanish(), LoadRanges(SpanishRangesResource),
+            EnsembleWeightsResource.LoadSpanishRegisterRouting().InformalProfile.Ensemble)
     {
     }
 
-    /// <summary>Un solo perfil para ambos idiomas (tests).</summary>
+    /// <summary>Un solo perfil para ambos idiomas y sin perfil informal (tests).</summary>
     public DetectionExplainer(EnsembleWeightsData weights, IReadOnlyDictionary<string, HumanRange> ranges)
-        : this(weights, ranges, weights, ranges)
+        : this(weights, ranges, weights, ranges, spanishInformalWeights: null)
     {
     }
 
+    /// <summary>Perfiles por idioma sin perfil informal: la mezcla del enrutado no se desglosa.</summary>
     public DetectionExplainer(
         EnsembleWeightsData weights, IReadOnlyDictionary<string, HumanRange> ranges,
         EnsembleWeightsData spanishWeights, IReadOnlyDictionary<string, HumanRange> spanishRanges)
+        : this(weights, ranges, spanishWeights, spanishRanges, spanishInformalWeights: null)
+    {
+    }
+
+    /// <param name="spanishWeights">Perfil español formal (el de producción).</param>
+    /// <param name="spanishInformalWeights">
+    /// Ensemble del perfil informal del enrutado por registro, o null para no desglosar la mezcla.
+    /// </param>
+    public DetectionExplainer(
+        EnsembleWeightsData weights, IReadOnlyDictionary<string, HumanRange> ranges,
+        EnsembleWeightsData spanishWeights, IReadOnlyDictionary<string, HumanRange> spanishRanges,
+        EnsembleWeightsData? spanishInformalWeights)
     {
         _weights = weights;
         _ranges = ranges;
         _spanishWeights = spanishWeights;
         _spanishRanges = spanishRanges;
+        _spanishInformalWeights = spanishInformalWeights;
     }
 
     /// <summary>
@@ -93,9 +115,22 @@ public sealed class DetectionExplainer : IDetectionExplainer
         var ranges = result.DetectedLanguage == TextLanguage.Spanish ? _spanishRanges : _ranges;
         var diagnostics = result.Signals.Select(s => Diagnose(s, weights, ranges)).ToList();
 
+        // Español con enrutado por registro (v1.3.0): la probabilidad es una mezcla de dos perfiles.
+        // Se desglosa con los valores que el motor dejó en el resultado; el perfil formal es el
+        // español de producción.
+        var routing = result.RegisterRouting is { } mix && _spanishInformalWeights is not null
+            ? ExplainRouting(result.Signals, mix, _spanishWeights, _spanishInformalWeights)
+            : null;
+        if (routing is { } explained)
+        {
+            diagnostics = diagnostics
+                .Select(d => d with { MixedLogitContribution = MixedContribution(d.Name, explained) })
+                .ToList();
+        }
+
         var actions = diagnostics
             .Where(d => d.HasData && d.Status == SignalStatus.AboveHumanRange)
-            .OrderByDescending(d => d.LogitContribution ?? double.NegativeInfinity)
+            .OrderByDescending(d => d.MixedLogitContribution ?? d.LogitContribution ?? double.NegativeInfinity)
             .Take(5)
             .Select(d => $"{d.Name}: {d.Recommendation}")
             .ToList();
@@ -109,8 +144,93 @@ public sealed class DetectionExplainer : IDetectionExplainer
             diagnostics,
             actions,
             result.DetectedLanguage,
-            BuildWarnings(result.DetectedLanguage, wordCount));
+            BuildWarnings(result.DetectedLanguage, wordCount, routing is not null),
+            routing);
     }
+
+    /// <summary>
+    /// Desglosa la mezcla del enrutado por registro. Cada logit se suma en el mismo orden que el
+    /// motor (<see cref="CalibratedEnsembleScorer"/> para el formal, <see cref="RegisterRoutedEnsembleScorer"/>
+    /// para el informal: las señales base y la estilometría informal al final), así que
+    /// sigmoid(Logit) reproduce la P de cada perfil; las probabilidades que se muestran son las que
+    /// el motor dejó en el resultado y la final se calcula con la misma expresión que en el motor.
+    /// </summary>
+    private static RegisterRoutingExplanation ExplainRouting(
+        IReadOnlyList<SignalScore> signals, RegisterRouting mix,
+        EnsembleWeightsData formalWeights, EnsembleWeightsData informalWeights)
+    {
+        var s = mix.InformalWeight;
+
+        var formalSignals = new List<ProfileSignalContribution>();
+        var formalLogit = formalWeights.Intercept;
+        foreach (var signal in signals)
+        {
+            if (formalWeights.Weights.TryGetValue(signal.Name, out var w))
+            {
+                var c = w * signal.NormalizedScore;
+                formalLogit += c;
+                formalSignals.Add(new ProfileSignalContribution(signal.Name, signal.NormalizedScore, w, c));
+            }
+        }
+
+        var informalSignals = new List<ProfileSignalContribution>();
+        var informalLogit = informalWeights.Intercept;
+        foreach (var signal in signals)
+        {
+            if (signal.Name != SpanishStylometryAnalyzer.SignalName
+                && informalWeights.Weights.TryGetValue(signal.Name, out var w))
+            {
+                var c = w * signal.NormalizedScore;
+                informalLogit += c;
+                informalSignals.Add(new ProfileSignalContribution(signal.Name, signal.NormalizedScore, w, c));
+            }
+        }
+
+        if (mix.InformalStylometry is { } style
+            && informalWeights.Weights.TryGetValue(SpanishStylometryAnalyzer.SignalName, out var styleWeight))
+        {
+            var c = styleWeight * style;
+            informalLogit += c;
+            informalSignals.Add(new ProfileSignalContribution(SpanishStylometryAnalyzer.SignalName, style, styleWeight, c));
+        }
+
+        var formalShare = (1 - s) * mix.FormalProbability;
+        var informalShare = s * mix.InformalProbability;
+        var p = formalShare + informalShare;
+
+        var formal = new RegisterProfileExplanation(
+            "formal", 1 - s, formalWeights.Intercept, formalLogit, mix.FormalProbability, formalShare, formalSignals);
+        var informal = new RegisterProfileExplanation(
+            "informal", s, informalWeights.Intercept, informalLogit, mix.InformalProbability, informalShare, informalSignals);
+
+        var summary =
+            $"Probabilidad = (1 − s)·P_formal + s·P_informal = {Num(1 - s)} × {Num(mix.FormalProbability)} + "
+            + $"{Num(s)} × {Num(mix.InformalProbability)} = {Num(formalShare)} + {Num(informalShare)} = {Num(p)}. "
+            + $"El enrutador de registro da un peso s = {Num(s)} al perfil informal "
+            + (s >= 0.5 ? "(domina el perfil informal: el texto se lee como coloquial)" : "(domina el perfil formal)")
+            + ". En cada perfil, logit = intercepto + Σ contribuciones de sus señales y P = sigmoide(logit); "
+            + "en el informal, es-stylometry usa su propia estilometría sobre los mismos rasgos.";
+
+        return new RegisterRoutingExplanation(s, formal, informal, p, summary);
+    }
+
+    /// <summary>(1 − s)·contribución formal + s·contribución informal; una señal sin coeficiente en un perfil aporta 0 a ese perfil.</summary>
+    private static double? MixedContribution(string name, RegisterRoutingExplanation routing)
+    {
+        var formal = routing.Formal.Signals.FirstOrDefault(c => c.Name == name);
+        var informal = routing.Informal.Signals.FirstOrDefault(c => c.Name == name);
+        if (formal is null && informal is null)
+        {
+            return null;
+        }
+
+        return (routing.Formal.Weight * (formal?.LogitContribution ?? 0.0))
+            + (routing.Informal.Weight * (informal?.LogitContribution ?? 0.0));
+    }
+
+    /// <summary>Número con tres decimales y coma decimal, como el resto de textos en español (sin depender de la cultura instalada).</summary>
+    private static string Num(double value) =>
+        value.ToString("0.000", CultureInfo.InvariantCulture).Replace('.', ',');
 
     /// <summary>
     /// Avisos de fiabilidad por idioma. El español tiene su propio perfil calibrado y, desde
@@ -118,9 +238,9 @@ public sealed class DetectionExplainer : IDetectionExplainer
     /// del corpus y sus límites conocidos: textos cortos, reescritura deliberada y sesgo de
     /// generador en el registro informal.
     /// </summary>
-    private static IReadOnlyList<string> BuildWarnings(TextLanguage language, int? wordCount)
+    private static IReadOnlyList<string> BuildWarnings(TextLanguage language, int? wordCount, bool routingExplained)
     {
-        var warnings = LanguageWarnings(language).ToList();
+        var warnings = LanguageWarnings(language, routingExplained).ToList();
         if (language == TextLanguage.Spanish && wordCount is > 0 and < ShortSpanishTextWords)
         {
             warnings.Add(ShortSpanishTextWarning(wordCount.Value));
@@ -149,14 +269,26 @@ public sealed class DetectionExplainer : IDetectionExplainer
         + "resúmenes académicos humanos (de tesis de pregrado y de artículos) y el 2 % de las "
         + "noticias cortas. En un texto así, un resultado «IA» no basta como evidencia.";
 
-    private static IReadOnlyList<string> LanguageWarnings(TextLanguage language) => language switch
+    /// <summary>Cómo se explica la mezcla del enrutado, según si el resultado trae su desglose.</summary>
+    private static string SpanishMixSentence(bool routingExplained) => routingExplained
+        ? "la probabilidad mezcla un perfil formal y uno informal según lo coloquial que sea el texto; "
+            + "registerRouting muestra el peso de cada perfil y sus contribuciones por señal, que "
+            + "reconcilian con la probabilidad (coefficient y logitContribution de cada señal son los del "
+            + "perfil formal; las acciones se ordenan por mixedLogitContribution, la contribución "
+            + "ponderada por los pesos del enrutador)."
+        : "la probabilidad mezcla un perfil formal y uno informal según lo coloquial que sea el texto, "
+            + "pero este resultado no trae el desglose de la mezcla (p. ej., ninguna señal midió): las "
+            + "contribuciones por señal que se muestran son las del perfil formal y pueden no explicar "
+            + "la probabilidad.";
+
+    private static IReadOnlyList<string> LanguageWarnings(TextLanguage language, bool routingExplained) => language switch
     {
         TextLanguage.Spanish =>
         [
             "Texto en español: se aplicó el perfil calibrado en español con señal estilométrica y "
-            + "enrutado por registro (v1.3.0, docs/SPANISH.md): la probabilidad mezcla un perfil "
-            + "formal y uno informal según lo coloquial que sea el texto, y las contribuciones por "
-            + "señal que se muestran son las del perfil formal. En held-out de prosa humana moderna "
+            + "enrutado por registro (v1.3.0, docs/SPANISH.md): "
+            + SpanishMixSentence(routingExplained)
+            + " En held-out de prosa humana moderna "
             + "(artículos académicos peruanos, tesis de pregrado, noticias) marcó como IA el 2,0 % "
             + "de los textos humanos y detectó el 91,3 % de los textos de IA; ante un generador "
             + "no visto en el entrenamiento, entre el 77 % y el 93 %. En comentarios informales "
