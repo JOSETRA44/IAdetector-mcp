@@ -481,9 +481,18 @@ la v1.2.0 pasaba igual: no lo introduce el enrutado.
 - **El sesgo de generador no está resuelto.** El criterio 12 pasa por un texto: LOGO-informal de
   Claude 52/84, con un mínimo de 52. Y pasa por la vía mala: el techo con Claude visto baja de 88,1 %
   a 81,0 % en lugar de mejorar la transferencia. Ante IA informal de un generador no visto, la
-  detección es 61,9 % (Claude) y 89,3 % (Codex). Falta un tercer generador de IA informal: la fase
-  con Antigravity está preparada (regla sellada), pero bloqueada por cuota hasta el 2026-12-26. Si
-  con ese generador el criterio no se sostiene con margen, el 12 de hoy fue suerte de un texto.
+  detección es 61,9 % (Claude) y 89,3 % (Codex). **Tercer generador (medido el 2026-12-27):** con
+  IA informal de Gemini vía Antigravity, que ningún perfil vio en ese registro, el motor enrutado
+  detecta 137/166 (82,5 %, IC95 76,0–87,6) frente a 72/166 (43,4 %) de la v1.2.0. Gana 65 textos,
+  no pierde ninguno, McNemar p = 5,4e-20, y manda el 89,2 % a informal. Queda dentro del rango de
+  generador no visto (61,9–89,3 %): la transferencia a un tercer generador no es peor que la medida
+  para Claude. Regla sellada antes de generar; scripts y manifiesto sin texto en
+  `scripts/calibration/corpus_tercer_generador/`. Límites:
+  - un solo generador nuevo, sin confirmación del modelo que respondió;
+  - corpus parcial: la cuota cortó 3 de 28 lotes, todos de prompt «simple», el más fácil;
+  - n = 166 y solo discusión de Wikipedia;
+  - Gemini sí está en el entrenamiento formal (232 textos base y 320 resúmenes): «no visto» vale
+    solo para el registro informal.
 - **El FP de resúmenes persiste:** 43/189 resúmenes académicos humanos de test salen como IA
   (22,8 %), 2 más que con la v1.2.0. El aviso de texto corto de `explain_detection` lo declara.
 - El FP del banco queda justo en el umbral (8/393): otra partición podría darle la vuelta.
